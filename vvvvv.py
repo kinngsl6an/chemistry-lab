@@ -705,6 +705,25 @@ LAB_TEMPLATE = r'''
   #iPhoto img { width: 100%; max-height: 120px; object-fit: cover; border-radius: 12px; display: block; }
   .ph-load { font-size: 12.5px; color: #8c97b5; text-align: center; padding: 8px; }
   #iWiki { font-size: 13px; line-height: 1.9; color: #b8c3e0; margin-top: 10px; }
+  #mobBtn { display: none; }
+  body.mobile { padding: 6px 6px 84px; }
+  body.mobile .head, body.mobile #hint, body.mobile #cams, body.mobile #log,
+  body.mobile #gLab, body.mobile #cntLab { display: none; }
+  body.mobile #top { gap: 8px; padding: 8px; margin-bottom: 8px; }
+  body.mobile .btn { padding: 8px 10px; font-size: 13px; }
+  body.mobile #room { max-width: none; border-radius: 14px; }
+  body.mobile #mobBtn { display: block; position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%);
+                        z-index: 31; padding: 14px 26px; font-size: 16px; border-radius: 999px;
+                        box-shadow: 0 10px 26px rgba(70,130,255,.35); }
+  body.mobile #dock { position: fixed; left: 0; right: 0; bottom: 0; margin: 0; z-index: 30;
+                      border-radius: 20px 20px 0 0; max-height: 62vh; display: flex; flex-direction: column;
+                      transform: translateY(105%); transition: transform .25s ease; }
+  body.mobile #dock.open { transform: translateY(0); }
+  body.mobile #tabs { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; }
+  body.mobile #search { width: 140px; flex-shrink: 0; }
+  body.mobile #chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(54px, 1fr));
+                       max-height: none; overflow: auto; flex: 1; }
+  body.mobile .chip { min-width: 0; padding: 10px 4px; font-size: 13px; }
   .overlay { position: fixed; inset: 0; background: rgba(4,8,18,.72); display: flex; align-items: center;
              justify-content: center; z-index: 60; }
   .card { width: min(460px, 92vw); padding: 22px; text-align: center; }
@@ -728,14 +747,15 @@ LAB_TEMPLATE = r'''
   <button class="btn" id="safeBtn">📘 احتياطات السلامة</button>
   <button class="btn" id="clear">🗑 امسح الكل</button>
   <label class="slider">🌡 الحرارة <input type="range" id="temp" min="-100" max="100" step="10" value="0"> <span id="tval">0</span></label>
-  <label class="slider">عدد الوحدات <input type="number" id="cnt" min="1" max="160" value="1"></label>
-  <label class="slider">⬇ الجاذبية <input type="range" id="g" min="0" max="2" step="0.05" value="1"></label>
+  <label class="slider" id="cntLab">عدد الوحدات <input type="number" id="cnt" min="1" max="160" value="1"></label>
+  <label class="slider" id="gLab">⬇ الجاذبية <input type="range" id="g" min="0" max="2" step="0.05" value="1"></label>
   <span id="badge"></span>
   <span id="count"></span>
 </div>
 <div id="room"><canvas id="cv"></canvas></div>
 <div id="hint">👆 اضغط في المختبر لإضافة العنصر · 👁 كليك يمين (أو ضغطة مطولة على الجوال) للمعلومات · ✋ اسحب قطرة لتحريكها · 🔗 اسحب مادة فوق أخرى لدمجهما · 💧 الماء يتمطط ويهتز لما يتحرك · 🌡 الموجب يسخّن ويسرّع التفاعلات، والسالب يبرّد ويبطّئها</div>
 
+<button class="btn on" id="mobBtn">➕ اختر مادة</button>
 <div id="dock" class="panel">
   <div id="tabs"><input id="search" placeholder="ابحث بالاسم العربي أو الرمز…"></div>
   <div id="chips"></div>
@@ -769,6 +789,8 @@ LAB_TEMPLATE = r'''
 <script>
 const DOCK = __DOCK__;
 const INFO = __INFO__;
+const IS_MOBILE = matchMedia('(pointer: coarse)').matches || innerWidth < 700;
+if (IS_MOBILE) document.body.classList.add('mobile');
 const RULES = __RULES__;
 const COLOR = __COLORS__;
 const PHYS = __PHYS__;
@@ -1382,6 +1404,13 @@ cv.addEventListener('contextmenu', e => {
 $('safeOk').onclick = () => $('safe').classList.add('hidden');
 $('safeBtn').onclick = () => $('safe').classList.remove('hidden');
 
+// ---------- قائمة المواد على الجوال: تطلع من تحت وتسكر بالزر ----------
+function toggleDock(open) {
+  $('dock').classList.toggle('open', open);
+  $('mobBtn').textContent = open ? '✕ إغلاق' : '➕ اختر مادة';
+}
+$('mobBtn').onclick = () => toggleDock(!$('dock').classList.contains('open'));
+
 // ---------- القائمة السفلية ----------
 let activeGroup = 0, chipEls = [];
 function selectEl(s) {
@@ -1404,7 +1433,7 @@ function buildChips() {
     c.title = d.ar + ' · ' + d.st;
     c.style.background = COLOR[s] || '#dddddd';
     c.style.color = textOn(COLOR[s] || '#dddddd');
-    c.onclick = () => selectEl(s);
+    c.onclick = () => { selectEl(s); if (IS_MOBILE) toggleDock(false); };
     c.oncontextmenu = e => { e.preventDefault(); showInfo(s); };
     if (s === current) c.classList.add('on');
     box.appendChild(c);
@@ -1543,7 +1572,12 @@ tab1, tab2 = st.tabs(["🧫 المختبر التفاعلي", "📚 استكشف
 with tab1:
     st.caption("اضغط في أي مكان لإضافة العنصر تحت المؤشر. الماء يسيل ويتجمع، والمكعبات تقع وتصطدم، "
                "والحرارة من الشريط تسخّن أو تبرّد المواد. اسحب مادة فوق أخرى لدمجهما.")
-    components.html(LAB_HTML, height=900, scrolling=True)
+    try:
+        _ua = st.context.headers.get("User-Agent", "")
+    except Exception:
+        _ua = ""
+    _is_phone = any(k in _ua for k in ["Mobi", "Android", "iPhone", "iPad"])
+    components.html(LAB_HTML, height=660 if _is_phone else 1000, scrolling=True)
 
 # ===== التبويب الثاني: استكشاف التفاعلات =====
 with tab2:
