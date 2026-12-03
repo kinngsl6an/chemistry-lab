@@ -593,6 +593,38 @@ for _s in SPECIES:
         INFO[_s]["cat"] = CAT_NAME[_cat(_b)]
         INFO[_s]["warn"] = WARN_SPECIAL.get(_s) or CAT_WARN[_cat(_b)]
 
+ELEMENT_EN = dict(x.split(":") for x in """
+H:Hydrogen He:Helium Li:Lithium Be:Beryllium B:Boron C:Carbon N:Nitrogen O:Oxygen F:Fluorine Ne:Neon
+Na:Sodium Mg:Magnesium Al:Aluminium Si:Silicon P:Phosphorus S:Sulfur Cl:Chlorine Ar:Argon K:Potassium
+Ca:Calcium Sc:Scandium Ti:Titanium V:Vanadium Cr:Chromium Mn:Manganese Fe:Iron Co:Cobalt Ni:Nickel
+Cu:Copper Zn:Zinc Ga:Gallium Ge:Germanium As:Arsenic Se:Selenium Br:Bromine Kr:Krypton Rb:Rubidium
+Sr:Strontium Y:Yttrium Zr:Zirconium Nb:Niobium Mo:Molybdenum Tc:Technetium Ru:Ruthenium Rh:Rhodium
+Pd:Palladium Ag:Silver Cd:Cadmium In:Indium Sn:Tin Sb:Antimony Te:Tellurium I:Iodine Xe:Xenon
+Cs:Caesium Ba:Barium La:Lanthanum Ce:Cerium Pr:Praseodymium Nd:Neodymium Pm:Promethium Sm:Samarium
+Eu:Europium Gd:Gadolinium Tb:Terbium Dy:Dysprosium Ho:Holmium Er:Erbium Tm:Thulium Yb:Ytterbium
+Lu:Lutetium Hf:Hafnium Ta:Tantalum W:Tungsten Re:Rhenium Os:Osmium Ir:Iridium Pt:Platinum Au:Gold
+Hg:Mercury Tl:Thallium Pb:Lead Bi:Bismuth Po:Polonium At:Astatine Rn:Radon Fr:Francium Ra:Radium
+Ac:Actinium Th:Thorium Pa:Protactinium U:Uranium Np:Neptunium Pu:Plutonium Am:Americium Cm:Curium
+Bk:Berkelium Cf:Californium Es:Einsteinium Fm:Fermium Md:Mendelevium No:Nobelium Lr:Lawrencium
+Rf:Rutherfordium Db:Dubnium Sg:Seaborgium Bh:Bohrium Hs:Hassium Mt:Meitnerium Ds:Darmstadtium
+Rg:Roentgenium Cn:Copernicium Nh:Nihonium Fl:Flerovium Mc:Moscovium Lv:Livermorium Ts:Tennessine Og:Oganesson
+""".split())
+COMPOUND_EN = {
+    "H2O": "Water", "H2O(s)": "Ice", "H2O(g)": "Water vapor", "CO2": "Carbon dioxide",
+    "CO": "Carbon monoxide", "NH3": "Ammonia", "CH4": "Methane", "NaCl": "Sodium chloride",
+    "NaOH": "Sodium hydroxide", "H2SO4": "Sulfuric acid", "HCl": "Hydrochloric acid",
+    "HNO3": "Nitric acid", "CaCO3": "Calcium carbonate", "C2H5OH": "Ethanol",
+    "CH3COOH": "Acetic acid", "Fe2O3": "Iron(III) oxide", "CuSO4": "Copper(II) sulfate",
+    "AgNO3": "Silver nitrate", "H2S": "Hydrogen sulfide", "SO2": "Sulfur dioxide",
+    "C6H12O6": "Glucose", "NaHCO3": "Sodium bicarbonate", "FIRE": "Fire",
+}
+for _s, _e in list(ELEMENT_EN.items()):
+    pass
+for _s in SPECIES:
+    if _s in INFO:
+        _base = _s[:-1] if (_s[-1:] == "2" and _s[:-1] in ELEMENT_EN) else _s
+        INFO[_s]["en"] = ELEMENT_EN.get(_base) or COMPOUND_EN.get(_s)
+
 LAB_TEMPLATE = r'''
 <!DOCTYPE html>
 <html dir="rtl" lang="ar"><head><meta charset="utf-8">
@@ -631,9 +663,9 @@ LAB_TEMPLATE = r'''
            background: linear-gradient(90deg, #2b4a8a, #5b3c9a); box-shadow: 0 4px 14px rgba(91,60,154,.4); }
   #count { margin-inline-start: auto; font-size: 13px; color: #9aa6c7; white-space: nowrap; padding: 5px 10px;
            border-radius: 999px; background: rgba(255,255,255,.05); }
-  #room { position: relative; height: 560px; border-radius: 18px; overflow: hidden;
+  #room { position: relative; width: 100%; max-width: 800px; margin: 0 auto; aspect-ratio: 800 / 560; border-radius: 18px; overflow: hidden;
           border: 1px solid rgba(120,150,220,.22); box-shadow: 0 24px 60px rgba(0,0,0,.5); }
-  #room canvas { display: block; cursor: crosshair; touch-action: none; }
+  #room canvas { display: block; width: 100%; height: 100%; cursor: crosshair; touch-action: none; }
   #cams { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; align-items: center; }
   #cams span { font-size: 13px; color: #9aa6c7; margin-inline-end: 4px; }
   #hint { font-size: 12.5px; line-height: 1.9; color: #8c97b5; padding: 10px 14px; margin-top: 12px; }
@@ -667,6 +699,12 @@ LAB_TEMPLATE = r'''
   #iBody .warn { margin-top: 8px; padding: 10px 12px; border-radius: 12px; background: rgba(255,90,60,.15);
                  border: 1px solid rgba(255,90,60,.45); color: #ffd1c6; line-height: 1.8; }
   #iAdd { margin-top: 12px; width: 100%; }
+  .i-top { display: flex; gap: 12px; align-items: center; margin-bottom: 8px; }
+  #iAvatar { width: 96px; height: 96px; flex-shrink: 0; }
+  #iPhoto { flex: 1; min-height: 90px; display: flex; align-items: center; justify-content: center; }
+  #iPhoto img { width: 100%; max-height: 120px; object-fit: cover; border-radius: 12px; display: block; }
+  .ph-load { font-size: 12.5px; color: #8c97b5; text-align: center; padding: 8px; }
+  #iWiki { font-size: 13px; line-height: 1.9; color: #b8c3e0; margin-top: 10px; }
   .overlay { position: fixed; inset: 0; background: rgba(4,8,18,.72); display: flex; align-items: center;
              justify-content: center; z-index: 60; }
   .card { width: min(460px, 92vw); padding: 22px; text-align: center; }
@@ -678,6 +716,8 @@ LAB_TEMPLATE = r'''
     input[type=range] { width: 100px; }
     #count { margin-inline-start: 0; }
     #search { width: 100%; margin-inline-start: 0; }
+    .chip { min-width: 48px; padding: 10px; font-size: 14px; }
+    #chips { max-height: 300px; }
   }
 </style>
 </head>
@@ -694,7 +734,7 @@ LAB_TEMPLATE = r'''
   <span id="count"></span>
 </div>
 <div id="room"><canvas id="cv"></canvas></div>
-<div id="hint">👆 اضغط في المختبر لإضافة العنصر · ✋ اسحب قطرة لتحريكها · 🔗 اسحب مادة فوق أخرى لدمجهما · 💧 الماء يتمطط ويهتز لما يتحرك · 🌡 الموجب يسخّن ويسرّع التفاعلات، والسالب يبرّد ويبطّئها</div>
+<div id="hint">👆 اضغط في المختبر لإضافة العنصر · 👁 كليك يمين (أو ضغطة مطولة على الجوال) للمعلومات · ✋ اسحب قطرة لتحريكها · 🔗 اسحب مادة فوق أخرى لدمجهما · 💧 الماء يتمطط ويهتز لما يتحرك · 🌡 الموجب يسخّن ويسرّع التفاعلات، والسالب يبرّد ويبطّئها</div>
 
 <div id="dock" class="panel">
   <div id="tabs"><input id="search" placeholder="ابحث بالاسم العربي أو الرمز…"></div>
@@ -705,7 +745,9 @@ LAB_TEMPLATE = r'''
 
 <div id="info" class="panel">
   <div class="i-head"><span id="iName"></span><button class="btn" id="iClose">✕</button></div>
+  <div class="i-top"><canvas id="iAvatar" width="120" height="120"></canvas><div id="iPhoto"></div></div>
   <div id="iBody"></div>
+  <div id="iWiki"></div>
   <button class="btn on" id="iAdd">➕ ضيفه للمختبر</button>
 </div>
 
@@ -1097,7 +1139,8 @@ function contactMerge(p) {
 }
 
 // ---------- الرسم ثنائي الأبعاد ----------
-const cv = $('cv'), ctx = cv.getContext('2d');
+const cv = $('cv'), mainCtx = cv.getContext('2d');
+let ctx = mainCtx;
 const DR = 12;                             // نصف قطر رسم قطرة الماء
 
 function rr(x, y, w, h, r) {
@@ -1123,67 +1166,12 @@ function drawBench() {
   ctx.fillStyle = 'rgba(160,190,255,0.5)'; ctx.fillRect(0, FLOOR, W, 1.5);
 }
 
-function drawGas(p, now) {
-  const c = (heatOn && p.redT > 0) ? '#ff3b2a' : (COLOR[p.s] || '#cccccc');
-  const x = p.x, y = p.y + Math.sin(now / 400 + p.x * 0.05) * 1.5, R2 = GR + 2;
-  const g = ctx.createRadialGradient(x - 3, y - 3, 1, x, y, R2);
-  g.addColorStop(0, hexA(c, 0.6)); g.addColorStop(1, hexA(c, 0.2));
-  ctx.beginPath(); ctx.arc(x, y, R2, 0, Math.PI * 2);
-  ctx.fillStyle = g; ctx.fill();
-  ctx.lineWidth = 2; ctx.strokeStyle = '#141a2e'; ctx.stroke();
-  ctx.fillStyle = mix(c, '#ffffff', 0.6);
-  ctx.font = `bold ${p.s.length > 3 ? 7 : 9}px "Segoe UI", Arial`;
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText(p.s, x, y + 0.5);
+// لون الجسم: أحمر إذا سخن، وإلا لون المادة
+function bodyColor(p) {
+  return (heatOn && p.redT > 0) ? '#ff5a3c' : (COLOR[p.s] || '#cccccc');
 }
 
-function drawBox(p) {
-  const redHot = heatOn && p.redT > 0;
-  const c = redHot ? '#e8301c' : (COLOR[p.s] || '#cccccc');
-  const x = p.x - BOX, y = p.y - BOX, s = 2 * BOX, d = 7;   // d = عمق المكعب
-
-  // ظل على الأرضية
-  ctx.fillStyle = 'rgba(0,0,0,0.35)';
-  ctx.beginPath(); ctx.ellipse(p.x + d / 2, FLOOR + 2, BOX * 1.1, 3, 0, 0, Math.PI * 2); ctx.fill();
-  if (redHot) { ctx.shadowColor = '#ff2a1a'; ctx.shadowBlur = 18; }
-
-  // الوجه الجانبي (الأغمق)
-  ctx.beginPath();
-  ctx.moveTo(x + s, y); ctx.lineTo(x + s + d, y - d);
-  ctx.lineTo(x + s + d, y + s - d); ctx.lineTo(x + s, y + s); ctx.closePath();
-  ctx.fillStyle = mix(c, '#000000', 0.4); ctx.fill();
-
-  // الوجه العلوي (الأفتح)
-  ctx.beginPath();
-  ctx.moveTo(x, y); ctx.lineTo(x + d, y - d);
-  ctx.lineTo(x + s + d, y - d); ctx.lineTo(x + s, y); ctx.closePath();
-  ctx.fillStyle = mix(c, '#ffffff', 0.35); ctx.fill();
-
-  // الوجه الأمامي
-  ctx.shadowBlur = 0; ctx.shadowColor = 'transparent';
-  const g = ctx.createLinearGradient(x, y, x, y + s);
-  g.addColorStop(0, mix(c, '#ffffff', 0.25));
-  g.addColorStop(0.6, c);
-  g.addColorStop(1, mix(c, '#000000', 0.25));
-  rr(x, y, s, s, 3); ctx.fillStyle = g; ctx.fill();
-  rr(x, y, s, s, 3); ctx.strokeStyle = '#141a2e'; ctx.lineWidth = 2; ctx.stroke();
-
-  // لمعة صغيرة على الزاوية
-  rr(x + 3, y + 3, s * 0.3, 3, 1.5); ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fill();
-
-  // اسم المادة
-  ctx.fillStyle = textOn(c);
-  ctx.font = `bold ${p.s.length > 3 ? 9 : 13}px "Segoe UI", Arial`;
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText(p.s, p.x, p.y + 1);
-}
-
-// ---------- الماء: قطرات بشكل ناعم مثل الصورة، تتمطط وتهتز وتتصل ببعض ----------
-function waterColor(p) {
-  return (heatOn && p.redT > 0) ? '#ff5a3c' : (COLOR[p.s] || '#2a9df4');
-}
-
-// يحسب كم تتشوه القطرة من السرعة والصدمات
+// يحسب كم تتشوه المادة من السرعة والصدمات (يعطي إحساس الماء المطاطي)
 function updateWobble() {
   for (const p of parts) {
     if (p.dead || p.kind !== 'liq') continue;
@@ -1194,66 +1182,84 @@ function updateWobble() {
   }
 }
 
-function drawEyes(p, rx, ry) {
-  const sp = Math.hypot(p.vx, p.vy) || 1;
-  const px = (p.vx / sp) * 1.2, py = (p.vy / sp) * 1.2;
-  const er = Math.max(2, rx * 0.18);
+// الرسم الكرتوني: جسم ناعم، عيون تنظر باتجاه الحركة، وحدود سوداء عريضة
+function drawCartoon(p, now) {
+  const base = bodyColor(p);
+  const isBox = p.kind === 'box', isGas = p.kind === 'gas';
+  const size = isBox ? BOX : (isGas ? GR : DR);
+  const sp = Math.hypot(p.vx, p.vy);
+  const squish = Math.min(0.28, sp / 900 + (p.wob || 0) * 0.3);
+  const jig = Math.sin(now / 180 + p.x * 0.07) * 0.035;
+  const rx = size * (1 + squish + jig), ry = size * (1 - squish * 0.6 - jig);
+  const cx = p.x, cy = p.y + (isGas ? Math.sin(now / 400 + p.x * 0.05) * 1.5 : 0);
+  const ang = sp > 5 ? Math.atan2(p.vy, p.vx) : 0;
+
+  // الجسم
+  ctx.save();
+  ctx.translate(cx, cy);
+  if (!isBox) ctx.rotate(ang);
+  ctx.beginPath();
+  if (isBox) rr(-rx, -ry, 2 * rx, 2 * ry, 7);
+  else ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+  const g = ctx.createLinearGradient(0, -ry, 0, ry);
+  if (p.s === 'Hg') {
+    g.addColorStop(0, '#ffffff'); g.addColorStop(0.4, '#b8c2cc'); g.addColorStop(1, '#4a5260');
+  } else if (isGas) {
+    g.addColorStop(0, hexA(base, 0.55)); g.addColorStop(1, hexA(base, 0.9));
+  } else {
+    g.addColorStop(0, '#e6f5ff'); g.addColorStop(0.45, base); g.addColorStop(1, mix(base, '#000000', 0.35));
+  }
+  ctx.shadowColor = 'rgba(0,0,0,0.3)'; ctx.shadowBlur = 6; ctx.shadowOffsetY = 3;
+  ctx.fillStyle = g; ctx.fill();
+  ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+  ctx.lineWidth = 2; ctx.strokeStyle = '#141a2e'; ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(-rx * 0.35, -ry * 0.45, rx * 0.22, ry * 0.13, 0, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.fill();
+  ctx.restore();
+
+  // العيون (تنظر باتجاه الحركة)
+  const er = Math.max(2, size * 0.17), ey = cy - ry * 0.2;
+  const k = sp || 1, px = (p.vx / k) * er * 0.4, py = (p.vy / k) * er * 0.4;
   for (const side of [-1, 1]) {
-    const ex = p.x + side * rx * 0.3, ey = p.y - ry * 0.2;
+    const ex = cx + side * rx * 0.3;
     ctx.beginPath(); ctx.arc(ex, ey, er, 0, Math.PI * 2);
     ctx.fillStyle = '#ffffff'; ctx.fill();
     ctx.lineWidth = 1; ctx.strokeStyle = '#141a2e'; ctx.stroke();
-    ctx.beginPath(); ctx.arc(ex + px * er * 0.4, ey + py * er * 0.4, er * 0.5, 0, Math.PI * 2);
+    ctx.beginPath(); ctx.arc(ex + px, ey + py, er * 0.5, 0, Math.PI * 2);
     ctx.fillStyle = '#141a2e'; ctx.fill();
   }
-}
 
-function drawDrop(p, now) {
-  const c = waterColor(p);
-  const sp = Math.hypot(p.vx, p.vy);
-  const ang = sp > 5 ? Math.atan2(p.vy, p.vx) : 0;
-  const squish = Math.min(0.28, sp / 900 + (p.wob || 0) * 0.3);
-  const jig = Math.sin(now / 180 + p.x * 0.07) * 0.035;
-  const rx = DR * (1 + squish + jig), ry = DR * (1 - squish * 0.6 - jig);
-
-  // الشكل: أعلى فاتح، والوسط بلون الماء، والأسفل أغمق
-  ctx.save();
-  ctx.shadowColor = 'rgba(0,0,0,0.35)'; ctx.shadowBlur = 6; ctx.shadowOffsetY = 3;
-  const g = ctx.createLinearGradient(0, p.y - ry, 0, p.y + ry);
-  if (p.s === 'Hg') {
-    g.addColorStop(0, '#ffffff'); g.addColorStop(0.4, '#b8c2cc'); g.addColorStop(1, '#4a5260');
-  } else {
-    g.addColorStop(0, '#e6f5ff'); g.addColorStop(0.45, c); g.addColorStop(1, mix(c, '#000000', 0.35));
-  }
-  ctx.beginPath(); ctx.ellipse(p.x, p.y, rx, ry, ang, 0, Math.PI * 2);
-  ctx.fillStyle = g; ctx.fill();
-  ctx.lineWidth = 1.5; ctx.strokeStyle = '#141a2e'; ctx.stroke();
-  ctx.restore();
-  drawEyes(p, rx, ry);
-
-  // لمعة صغيرة فوق
-  ctx.beginPath(); ctx.ellipse(p.x - rx * 0.3, p.y - ry * 0.45, rx * 0.25, ry * 0.15, ang, 0, Math.PI * 2);
-  ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.fill();
-
-  // اسم المادة داخل القطرة
-  ctx.fillStyle = textOn(c);
-  ctx.font = 'bold 8px "Segoe UI", Arial';
+  // اسم المادة
+  ctx.fillStyle = textOn(base);
+  ctx.font = `bold ${isBox ? (p.s.length > 3 ? 8 : 10) : Math.max(7, Math.round(size * 0.6))}px "Segoe UI", Arial`;
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText(p.s, p.x, p.y + ry * 0.55);
+  ctx.fillText(p.s, cx, cy + ry * 0.55);
 }
 
+// الماء: القطرات تتصل ببعض عند التلامس
 function drawWater(now) {
   const liq = parts.filter(p => !p.dead && p.kind === 'liq');
-  // الوصلات: القطرات القريبة تتصل ببعض (تعطي إحساس إن الماء يندمج)
   for (let i = 0; i < liq.length; i++) for (let j = i + 1; j < liq.length; j++) {
     const a = liq[i], b = liq[j];
     if (Math.hypot(b.x - a.x, b.y - a.y) > 2 * DR * 1.2) continue;
-    ctx.strokeStyle = waterColor(a);
+    ctx.strokeStyle = bodyColor(a);
     ctx.lineWidth = DR * 1.5;
     ctx.lineCap = 'round';
     ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
   }
-  for (const p of liq) drawDrop(p, now);
+  for (const p of liq) drawCartoon(p, now);
+}
+
+// صورة كرتونية صغيرة للمادة داخل نافذة المعلومات
+function drawAvatar(s) {
+  const av = $('iAvatar'), g = av.getContext('2d');
+  g.clearRect(0, 0, av.width, av.height);
+  const prev = ctx;
+  ctx = g;
+  g.setTransform(2, 0, 0, 2, 0, 0);
+  drawCartoon({ s, kind: PHYS[s].kind, x: 30, y: 30, vx: 0, vy: 0, wob: 0, redT: 0 }, 0);
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  ctx = prev;
 }
 
 function draw(now) {
@@ -1267,8 +1273,7 @@ function draw(now) {
   }
   drawWater(now);
   for (const p of parts) if (p.kind === 'fire') drawFire(p, now);
-  for (const p of parts) if (p.kind === 'gas') drawGas(p, now);
-  for (const p of parts) if (p.kind === 'box') drawBox(p);
+  for (const p of parts) if (p.kind === 'gas' || p.kind === 'box') drawCartoon(p, now);
   for (const f of flashes) {
     ctx.beginPath(); ctx.arc(f.x, f.y, 10 + f.t * 40, 0, Math.PI * 2);
     ctx.strokeStyle = `rgba(255,170,60,${1 - f.t})`; ctx.lineWidth = 3; ctx.stroke();
@@ -1282,7 +1287,7 @@ function draw(now) {
 // ---------- الإدخال ----------
 function cvXY(e) {
   const r = cv.getBoundingClientRect();
-  return {x: e.clientX - r.left, y: e.clientY - r.top};
+  return {x: (e.clientX - r.left) * (cv.width / r.width), y: (e.clientY - r.top) * (cv.height / r.height)};
 }
 function pick(x, y) {
   for (let i = parts.length - 1; i >= 0; i--) {
@@ -1293,14 +1298,19 @@ function pick(x, y) {
   }
   return null;
 }
+let longTimer = null;
 cv.addEventListener('pointerdown', e => {
   if (e.button !== 0) return;
   const {x, y} = cvXY(e);
   const p = pick(x, y);
   pressed = {x: e.clientX, y: e.clientY, p};
-  if (p) { drag = p; p.vx = 0; p.vy = 0; }
+  if (p) {
+    drag = p; p.vx = 0; p.vy = 0;
+    longTimer = setTimeout(() => { if (drag === p) { drag = null; pressed = null; showInfo(p.s); } }, 500);
+  }
 });
 window.addEventListener('pointermove', e => {
+  if (pressed && Math.hypot(e.clientX - pressed.x, e.clientY - pressed.y) > 10) clearTimeout(longTimer);
   if (!drag || drag.dead) return;
   const {x, y} = cvXY(e);
   const r = rad(drag);
@@ -1310,6 +1320,7 @@ window.addEventListener('pointermove', e => {
   contactMerge(drag);
 });
 window.addEventListener('pointerup', e => {
+  clearTimeout(longTimer);
   if (pressed && Math.hypot(e.clientX - pressed.x, e.clientY - pressed.y) < 5) {
     if (pressed.p) { if (!pressed.p.dead) selectEl(pressed.p.s); }
     else {
@@ -1320,18 +1331,42 @@ window.addEventListener('pointerup', e => {
   if (drag && !drag.dead) { drag.vx *= 0.3; drag.vy *= 0.3; }
   drag = null; pressed = null;
 });
-window.addEventListener('pointercancel', () => { drag = null; pressed = null; });
+window.addEventListener('pointercancel', () => { clearTimeout(longTimer); drag = null; pressed = null; });
 
 // ---------- نافذة المعلومات (كليك يمين) ----------
-function showInfo(s) {
+let infoToken = 0;
+async function showInfo(s) {
   const d = INFO[s] || { ar: s, f: s, st: '', cat: '', warn: '' };
+  const token = ++infoToken;
   $('iName').textContent = d.ar + '  (' + d.f + ')';
   $('iBody').innerHTML =
     '<div>🧪 <b>الحالة في الطبيعة:</b> ' + d.st + '</div>' +
     '<div>📂 <b>التصنيف:</b> ' + d.cat + '</div>' +
     '<div class="warn">⚠️ ' + d.warn + '</div>';
   $('iAdd').onclick = () => { selectEl(s); hideInfo(); };
+  $('iPhoto').innerHTML = '<div class="ph-load">⏳ جاري تحميل الصورة…</div>';
+  $('iWiki').textContent = '';
+  drawAvatar(s);
   $('info').style.display = 'block';
+
+  // صورة حقيقية ومعلومات من ويكيبيديا (عربي، وإذا ما لقى نحاول إنجليزي)
+  const tries = [[d.ar, 'ar'], [d.en, 'en']].filter(([t]) => t);
+  let photo = null, text = '';
+  for (const [title, lang] of tries) {
+    try {
+      const r = await fetch(`https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`);
+      if (!r.ok) continue;
+      const j = await r.json();
+      if (!text) text = j.extract || '';
+      if (j.thumbnail && !photo) photo = j.thumbnail.source;
+      if (photo) break;
+    } catch (err) { /* نجرب الاسم الثاني */ }
+  }
+  if (token !== infoToken) return;
+  $('iPhoto').innerHTML = photo
+    ? `<img src="${photo}" alt="${d.ar}">`
+    : '<div class="ph-load">ما لقينا صورة حقيقية لهذي المادة، والرسم الكرتوني يمثلها</div>';
+  $('iWiki').textContent = text.slice(0, 320);
 }
 function hideInfo() { $('info').style.display = 'none'; }
 $('iClose').onclick = hideInfo;
@@ -1411,7 +1446,6 @@ $('cnt').oninput = () => {
 };
 
 function resize() {
-  W = Math.max(320, roomEl.clientWidth || 800);
   cv.width = W; cv.height = H;
 }
 window.addEventListener('resize', resize);
@@ -1509,7 +1543,7 @@ tab1, tab2 = st.tabs(["🧫 المختبر التفاعلي", "📚 استكشف
 with tab1:
     st.caption("اضغط في أي مكان لإضافة العنصر تحت المؤشر. الماء يسيل ويتجمع، والمكعبات تقع وتصطدم، "
                "والحرارة من الشريط تسخّن أو تبرّد المواد. اسحب مادة فوق أخرى لدمجهما.")
-    components.html(LAB_HTML, height=1120)
+    components.html(LAB_HTML, height=900, scrolling=True)
 
 # ===== التبويب الثاني: استكشاف التفاعلات =====
 with tab2:
