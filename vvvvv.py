@@ -3071,29 +3071,39 @@ function oeStep(f, x, t) {
   body.handon #hint, body.handon #dock { display: none !important; }
   body.mobile.handon #qty, body.mobile.handon #log, body.mobile.handon #expBar, body.mobile.handon #cams { display: none !important; }
   body.mobile.handon { padding: 2px 4px 6px; }
-  body.mobile.handon #top { gap: 4px; padding: 4px 6px; margin-bottom: 4px; }
   body.mobile.handon #badge, body.mobile.handon #count, body.mobile.handon #safeBtn { display: none !important; }
   body.mobile.handon #modeSw .ml { display: none; }
-  body.mobile.handon #modeSw .btn, body.mobile.handon #top .btn { padding: 5px 8px; font-size: 12px; }
-  body.mobile:not(.handon) #mbar, body.mobile:not(.handon) #mbody { display: contents; }
-  body.mobile:not(.handon) #mrow { display: none; }
-  body.mobile.handon #mbar { order: 1; display: flex; flex-direction: column; gap: 4px; padding: 4px; margin-bottom: 4px; border-radius: 14px;
-                             background: rgba(20,30,60,.92); border: 1px solid rgba(120,150,220,.25); }
-  body.mobile.handon #mbody { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
-  body.mobile.handon #mbar.fold #mbody { display: none; }
-  body.mobile.handon #mbar #top, body.mobile.handon #mbar #tools { display: contents !important; }
-  body.mobile.handon #mbar #tools .grp:first-child { display: flex !important; gap: 4px; flex-wrap: nowrap; }
-  body.mobile.handon #mbar #modeSw { gap: 4px; flex-wrap: nowrap; }
-  body.mobile.handon #mbar .slider { font-size: 12px; gap: 4px; }
-  body.mobile.handon #mbar input[type=range] { width: 84px; }
+  /* الجوال: كل الأدوات والوقاية والتحكم مع بعض فوق (مثل الكمبيوتر)، أزرار صغيرة */
+  body.mobile #mbar { order: 1; display: flex; flex-direction: column; gap: 4px; padding: 5px; margin-bottom: 5px; border-radius: 12px;
+                      background: rgba(20,30,60,.92); border: 1px solid rgba(120,150,220,.25); }
+  body.mobile #mbody { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 5px; }
+  body.mobile #mbar #top, body.mobile #mbar #tools { display: contents !important; }
+  body.mobile #mbar .btn { padding: 4px 7px !important; font-size: 11.5px !important; border-radius: 9px; }
+  body.mobile #mbar #tools .grp { display: flex; gap: 4px; flex-wrap: nowrap; align-items: center; }
+  body.mobile #mbar #tools .lab { display: none; }
+  body.mobile #mbar #modeSw { gap: 4px; flex-wrap: nowrap; }
+  body.mobile #mbar .slider { font-size: 11.5px; gap: 4px; }
+  body.mobile #mbar input[type=range] { width: 80px; }
+  body.mobile #mbar #safeBox { min-width: 84px; font-size: 11px; }
   #mrow { display: none; gap: 4px; align-items: stretch; }
   body.mobile.handon #mrow { display: flex; }
   #mrow #hpal { flex: 1 1 auto; min-width: 0; }
-  #mbTog { flex: 0 0 30px; width: 30px; height: 46px; padding: 0 !important; font-size: 16px; }
-  body.mobile.handon #tools { order: 2 !important; padding: 4px 6px !important; margin: 0 0 4px !important; gap: 4px !important; justify-content: center; }
-  body.mobile.handon #tools .lab { display: none; }
-  body.mobile.handon #tools .grp:nth-child(n+2) { display: none !important; }
-  body.mobile.handon #tools .btn { padding: 6px 7px; font-size: 11.5px; }
+  /* صفحة المعلومات والاختصارات بالجوال: تغطي المختبر كامل، مضغوطة، وعنوانها ثابت */
+  body.mobile #info, body.mobile #hhelp { top: 0 !important; left: 0 !important; transform: none !important; width: 100% !important;
+                                          height: 100% !important; max-height: none !important; border-radius: 14px !important; }
+  body.mobile #info .i-head { position: sticky; top: 0; z-index: 6; background: #10182e; flex-direction: row; align-items: center; padding: 8px 58px 8px 12px; }
+  body.mobile #info #iName { flex-direction: row; align-items: center; flex-wrap: wrap; gap: 8px; }
+  body.mobile #info .i-ar { font-size: 18px; }
+  body.mobile #info .i-top { height: 84px; }
+  body.mobile #info #iAvatar { width: 64px; height: 64px; }
+  body.mobile #info.has-photo #iAvatar { width: 44px; height: 44px; }
+  body.mobile #info #iBody { padding: 8px 12px 2px; font-size: 13px; line-height: 1.6; }
+  body.mobile #info .i-grid { gap: 6px; margin-bottom: 8px; }
+  body.mobile #info .i-stat { padding: 6px 8px; }
+  body.mobile #info #iWiki { padding: 2px 12px 8px; font-size: 12px; line-height: 1.7; }
+  body.mobile #info #iAdd { width: calc(100% - 24px); margin: 0 12px 12px; padding: 12px; }
+  body.mobile #ebFold { display: none !important; }   /* السهم ما له فايدة بالجوال: الشريط دايم مفتوح */
+  body.mobile #hhelp .hh-f { position: sticky; bottom: -16px; background: #101830; padding: 8px 0 4px; }
   #hhelp { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(560px, 94%); max-height: calc(100% - 16px);
            overflow: auto; display: none; z-index: 70; background: rgba(16,24,46,.98); border: 1px solid rgba(120,150,220,.3);
            border-radius: 18px; padding: 16px; box-shadow: 0 24px 70px rgba(0,0,0,.65); }
@@ -3127,10 +3137,10 @@ function oeStep(f, x, t) {
   #hpal .hgrp { height: 60px; background: #2a3b72; font-size: 12.5px; white-space: normal; }
   #hpal .hov { outline: 3px solid #fff; transform: scale(1.06); }
   body.mobile #hpal { flex-direction: row; flex: none; gap: 4px; overflow: visible; }
-  body.mobile #hpal .hchip { height: 46px; flex: 1 1 0; min-width: 0; padding: 2px; border-radius: 10px; }
+  body.mobile #hpal .hchip { height: 42px; flex: 1 1 0; min-width: 0; padding: 2px; border-radius: 10px; }
   body.mobile #hpal .hchip b { font-size: 16px; }
   body.mobile #hpal .hchip small { font-size: 9.5px; }
-  body.mobile #hpal .hnav, body.mobile #hpal .hgrp { height: 46px; font-size: 10.5px; white-space: normal; padding: 2px; }
+  body.mobile #hpal .hnav, body.mobile #hpal .hgrp { height: 42px; font-size: 10.5px; white-space: normal; padding: 2px; }
   #hcoach { position: absolute; top: 46px; left: 50%; transform: translateX(-50%); z-index: 6; display: none; padding: 7px 14px;
             border-radius: 12px; background: rgba(110,72,0,.94); color: #fff3d6; border: 1px solid #ffd38a; font-size: 13px;
             font-weight: 700; max-width: 92%; text-align: center; line-height: 1.6; }
@@ -3144,19 +3154,11 @@ function oeStep(f, x, t) {
   const stt = document.createElement('div'); stt.id = 'hstat'; $('room').appendChild(stt);
   const co = document.createElement('div'); co.id = 'hcoach'; $('room').appendChild(co); HAND.coach = co;
   const pal = document.createElement('div'); pal.id = 'hpal';
-  if (IS_MOBILE) {                                                   // الجوال: كل شي بشريط واحد فوق، وسهم يطويه
+  if (IS_MOBILE) {                                                   // الجوال: كل شي بشريط واحد فوق
     const mb = document.createElement('div'); mb.id = 'mbar';
     const mbody = document.createElement('div'); mbody.id = 'mbody';
     const mrow = document.createElement('div'); mrow.id = 'mrow';
-    const tog = document.createElement('button'); tog.id = 'mbTog'; tog.className = 'btn';
-    const paint = () => { tog.textContent = mb.classList.contains('fold') ? '▴' : '▾'; };
-    try { if (localStorage.getItem('labMbarFold') === '1') mb.classList.add('fold'); } catch (e) { /* التخزين غير متاح */ }
-    tog.onclick = () => {
-      mb.classList.toggle('fold'); paint();
-      try { localStorage.setItem('labMbarFold', mb.classList.contains('fold') ? '1' : '0'); } catch (e) { /* التخزين غير متاح */ }
-      setTimeout(fitRoom, 60);
-    };
-    document.body.insertBefore(mb, $('top')); mbody.append($('top'), $('tools')); mrow.append(tog, pal); mb.append(mbody, mrow); paint();
+    document.body.insertBefore(mb, $('top')); mbody.append($('top'), $('tools')); mrow.append(pal); mb.append(mbody, mrow);
   } else $('stage').insertBefore(pal, $('stage').firstChild);
   // نافذة الاختصارات (بالنص، تنقفل بـ ✕ أو بالضغط على الخلفية)
   const hh = document.createElement('div'); hh.id = 'hhelp';
@@ -3586,7 +3588,7 @@ function handCoach(act, now) {
       if (H.edge) { msg = '↔️ يدك عند حافة الكاميرا، رجّعها للنص'; break; }
       if (H.pinch && !H.held && (H.act === 'tap' || H.act === 'none') && now - H.t0 > 450 && !openModal()) { msg = '🎯 ما في عنصر تحت المؤشر: وانت قارص حرّك يدك فوق العنصر'; break; }
     }
-    if (!msg && !(ppe.goggles && ppe.gloves && ppe.coat) && !(document.getElementById('mbar') && document.getElementById('mbar').classList.contains('fold'))) {          // تنبيه الوقاية: يختفي لما تلبسهم كلهم
+    if (!msg && !(ppe.goggles && ppe.gloves && ppe.coat)) {          // تنبيه الوقاية: يختفي لما تلبسهم كلهم
       const miss = [!ppe.goggles && '🥽 نظارات', !ppe.gloves && '🧤 قفازات', !ppe.coat && '🥼 معطف'].filter(Boolean).join(' · ');
       msg = '🛡 ارفع يدك فوق والبس الوقاية (قرصة على الزر): ' + miss;
     }
