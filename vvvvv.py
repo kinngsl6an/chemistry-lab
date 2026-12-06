@@ -3069,7 +3069,17 @@ function oeStep(f, x, t) {
   body.handon #hvid, body.handon #hstat { display: block; }
   #modeSw { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
   #modeSw .ml { font-size: 13px; color: #aab3cc; white-space: nowrap; }
-  body.handon #hint { display: none; }
+  body.handon #hint, body.handon #dock { display: none !important; }
+  body.mobile.handon #qty, body.mobile.handon #log, body.mobile.handon #expBar, body.mobile.handon #cams { display: none !important; }
+  body.mobile.handon { padding: 2px 4px 6px; }
+  body.mobile.handon #top { gap: 4px; padding: 4px 6px; margin-bottom: 4px; }
+  body.mobile.handon #badge, body.mobile.handon #count, body.mobile.handon #safeBtn { display: none !important; }
+  body.mobile.handon #modeSw .ml { display: none; }
+  body.mobile.handon #modeSw .btn, body.mobile.handon #top .btn { padding: 5px 8px; font-size: 12px; }
+  body.mobile.handon #tools { order: 2 !important; padding: 4px 6px !important; margin: 0 0 4px !important; gap: 4px !important; justify-content: center; }
+  body.mobile.handon #tools .lab { display: none; }
+  body.mobile.handon #tools .grp:nth-child(n+2) { display: none !important; }
+  body.mobile.handon #tools .btn { padding: 6px 7px; font-size: 11.5px; }
   #hhelp { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(560px, 94%); max-height: calc(100% - 16px);
            overflow: auto; display: none; z-index: 70; background: rgba(16,24,46,.98); border: 1px solid rgba(120,150,220,.3);
            border-radius: 18px; padding: 16px; box-shadow: 0 24px 70px rgba(0,0,0,.65); }
@@ -3102,11 +3112,11 @@ function oeStep(f, x, t) {
   #hpal .hnav { height: 52px; background: rgba(30,42,78,.95); color: #fff; font-size: 14px; font-weight: 700; border: 1px solid rgba(120,150,220,.3); }
   #hpal .hgrp { height: 60px; background: #2a3b72; font-size: 12.5px; white-space: normal; }
   #hpal .hov { outline: 3px solid #fff; transform: scale(1.06); }
-  body.mobile #hpal { flex-direction: row; flex: none; gap: 5px; }
-  body.mobile #hpal .hchip { height: 58px; flex: 1 1 0; min-width: 0; padding: 2px; border-radius: 10px; }
+  body.mobile #hpal { flex-direction: row; flex: none; gap: 4px; overflow: visible; }
+  body.mobile #hpal .hchip { height: 46px; flex: 1 1 0; min-width: 0; padding: 2px; border-radius: 10px; }
   body.mobile #hpal .hchip b { font-size: 16px; }
   body.mobile #hpal .hchip small { font-size: 9.5px; }
-  body.mobile #hpal .hnav, body.mobile #hpal .hgrp { height: 58px; font-size: 10.5px; white-space: normal; padding: 2px; }
+  body.mobile #hpal .hnav, body.mobile #hpal .hgrp { height: 46px; font-size: 10.5px; white-space: normal; padding: 2px; }
   #hcoach { position: absolute; top: 46px; left: 50%; transform: translateX(-50%); z-index: 6; display: none; padding: 7px 14px;
             border-radius: 12px; background: rgba(110,72,0,.94); color: #fff3d6; border: 1px solid #ffd38a; font-size: 13px;
             font-weight: 700; max-width: 92%; text-align: center; line-height: 1.6; }
@@ -3155,11 +3165,11 @@ syncMode();
 
 // ---------- مكتبة العناصر الكبيرة ----------
 function hpalRender() {
-  const pal = HAND.pal, g = DOCK[activeGroup], per = IS_MOBILE ? 4 : 10, pages = Math.max(1, Math.ceil(g.items.length / per));
+  const pal = HAND.pal, g = DOCK[activeGroup], per = IS_MOBILE ? 5 : 10, pages = Math.max(1, Math.ceil(g.items.length / per));
   HAND.page = Math.max(0, Math.min(pages - 1, HAND.page));
   pal.innerHTML = '';
   const nav = (parent, cls, txt, fn) => { const x = document.createElement('button'); x.className = 'hchip hnav ' + cls; x.textContent = txt; x.onclick = fn; parent.appendChild(x); };
-  const grp = () => nav(pal, 'hgrp', '📂 ' + g.name, () => {
+  const grp = () => nav(pal, 'hgrp', (IS_MOBILE ? '' : '📂 ') + g.name, () => {
     activeGroup = (activeGroup + 1) % DOCK.length; HAND.page = 0;
     [...$('tabs').querySelectorAll('.tab')].forEach((x, j) => x.classList.toggle('on', j === activeGroup));
     buildChips(); hpalRender();
@@ -3172,8 +3182,8 @@ function hpalRender() {
     parent.appendChild(c);
   });
   if (IS_MOBILE) {                                                   // الجوال: صف واحد مثل قبل
-    grp(); nav(pal, '', 'السابق', () => { HAND.page--; hpalRender(); }); chips(pal);
-    nav(pal, '', 'التالي ' + (HAND.page + 1) + '/' + pages, () => { HAND.page++; hpalRender(); });
+    grp(); chips(pal);
+    nav(pal, '', '⏭ ' + (HAND.page + 1) + '/' + pages, () => { HAND.page = (HAND.page + 1) % pages; hpalRender(); });
     return;
   }
   grp();                                                             // الكمبيوتر: عمودين، 10 عناصر بالصفحة، والتنقل تحت
