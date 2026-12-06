@@ -720,7 +720,7 @@ LAB_TEMPLATE = r'''
   input[type=range]::-moz-range-thumb { width: 16px; height: 16px; border: none; border-radius: 50%; background: #fff; }
   input[type=number] { width: 70px; background: #0e1427; color: #e8ecf7; border: 1px solid rgba(120,150,220,.28);
                        border-radius: 9px; padding: 5px 8px; }
-  #tval { display: inline-block; min-width: 34px; text-align: center; direction: ltr; unicode-bidi: isolate; }
+  #tval { display: inline-block; min-width: 52px; text-align: center; direction: ltr; unicode-bidi: isolate; }
   #badge { padding: 6px 14px; border-radius: 999px; font-weight: 700; font-size: 14px; color: #fff;
            background: linear-gradient(90deg, #2b4a8a, #5b3c9a); box-shadow: 0 4px 14px rgba(91,60,154,.4); }
   #count { margin-inline-start: auto; font-size: 13px; color: #9aa6c7; white-space: nowrap; padding: 5px 10px;
@@ -935,7 +935,7 @@ LAB_TEMPLATE = r'''
   <button class="btn" id="safeBtn">📘 احتياطات السلامة</button>
   <button class="btn" id="toolsBtn">🛠 أدوات</button>
   <button class="btn" id="clear">🗑 امسح الكل</button>
-  <label class="slider">🌡 الحرارة <input type="range" id="temp" min="-100" max="100" step="10" value="0"> <span id="tval">0</span></label>
+  <label class="slider">🌡 الحرارة <input type="range" id="temp" min="-100" max="100" step="5" value="25"> <span id="tval">25°م</span></label>
   <label class="slider" id="cntLab">عدد الوحدات <input type="number" id="cnt" min="1" max="160" value="1"></label>
   <label class="slider" id="gLab">⬇ الجاذبية <input type="range" id="g" min="0" max="2" step="0.05" value="1"></label>
   <span id="badge"></span>
@@ -2060,7 +2060,7 @@ function setTc(v) {
   Tc = v;
   temp = v >= 25 ? Math.min(1, (v - 25) / 175) : Math.max(-1, (v - 25) / 125);
   heatOn = temp > 0;
-  $('tval').textContent = v;
+  $('tval').textContent = v + '°م';
 }
 $('temp').oninput = () => setTc(parseInt($('temp').value, 10));
 function nearFireP(p) {
@@ -2528,14 +2528,14 @@ function drawHUD(now) {
   items.forEach(([e, on], i) => { ctx.globalAlpha = on ? 1 : 0.28; ctx.fillText(e, 28 + i * 30, 26); });
   ctx.restore();
   // ميزان حرارة
-  const x = W - 28, top = 56, bot = FLOOR - 30, f = Math.max(0, Math.min(1, (Tc + 100) / 1100));
+  const x = W - 28, top = 56, bot = FLOOR - 30, f = Math.max(0, Math.min(1, (Tc + 100) / 200));
   ctx.save();
   rr(x - 5, top, 10, bot - top, 5); ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.fill(); ctx.strokeStyle = 'rgba(60,90,120,.6)'; ctx.lineWidth = 1.2; ctx.stroke();
   ctx.beginPath(); ctx.arc(x, bot + 6, 9, 0, 6.283); ctx.fillStyle = '#e03a2e'; ctx.fill(); ctx.stroke();
   const lvl = bot - (bot - top) * f;
   ctx.fillStyle = '#e03a2e'; ctx.fillRect(x - 2.5, lvl, 5, bot - lvl + 4);
   ctx.fillStyle = 'rgba(40,70,100,.8)'; ctx.font = '8px "Segoe UI", Arial'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
-  for (let v = 0; v <= 1000; v += 250) { const y = bot - (bot - top) * (v + 100) / 1100; ctx.fillRect(x - 11, y, 5, 1); ctx.fillText(v, x - 13, y); }
+  for (const v of [-100, -50, 0, 25, 50, 100]) { const y = bot - (bot - top) * (v + 100) / 200; ctx.fillRect(x - 11, y, 5, 1); ctx.fillText(v, x - 13, y); }
   ctx.font = 'bold 11px "Segoe UI", Arial'; ctx.textAlign = 'center'; ctx.fillStyle = '#b3261e';
   ctx.fillText(Tc + '°C', x, top - 10);
   ctx.restore();
@@ -3089,15 +3089,21 @@ function oeStep(f, x, t) {
   body.mobile.handon #mrow { display: flex; }
   #mrow #hpal { flex: 1 1 auto; min-width: 0; }
   /* صفحة المعلومات والاختصارات بالجوال: تغطي المختبر كامل، مضغوطة، وعنوانها ثابت */
-  body.mobile #info, body.mobile #hhelp { top: 0 !important; left: 0 !important; transform: none !important; width: 100% !important;
-                                          height: 100% !important; max-height: none !important; border-radius: 14px !important; }
-  body.mobile #info .i-head { position: sticky; top: 0; z-index: 6; background: #10182e; flex-direction: row; align-items: center; padding: 8px 58px 8px 12px; }
+  body.mobile #hhelp { top: 0 !important; left: 0 !important; transform: none !important; width: 100% !important;
+                       height: 100% !important; max-height: none !important; border-radius: 14px !important; }
+  /* بطاقة المعلومات بالجوال: صغيرة تحت بالمختبر، ما تغطيه ولا تعتّمه */
+  body.mobile #info { top: auto !important; bottom: 6px !important; left: 6px !important; right: 6px !important; transform: none !important;
+                      width: auto !important; height: auto !important; max-height: 40% !important; border-radius: 14px !important; }
+  body.mobile #info .i-top, body.mobile #info #iAdd { display: none !important; }
+  body.mobile #iBack { background: transparent; }
+  body.mobile #info .i-head { position: sticky; top: 0; z-index: 6; background: #10182e; flex-direction: row; align-items: center; padding: 6px 52px 6px 10px; min-height: 40px; }
   body.mobile #info #iName { flex-direction: row; align-items: center; flex-wrap: wrap; gap: 8px; }
   body.mobile #info .i-ar { font-size: 18px; }
   body.mobile #info .i-top { height: 84px; }
   body.mobile #info #iAvatar { width: 64px; height: 64px; }
   body.mobile #info.has-photo #iAvatar { width: 44px; height: 44px; }
-  body.mobile #info #iBody { padding: 8px 12px 2px; font-size: 13px; line-height: 1.6; }
+  body.mobile #info #iBody { padding: 6px 10px 2px; font-size: 12.5px; line-height: 1.5; }
+  body.mobile #info #iClose { width: 36px !important; height: 36px !important; top: 4px !important; font-size: 16px !important; }
   body.mobile #info .i-grid { gap: 6px; margin-bottom: 8px; }
   body.mobile #info .i-stat { padding: 6px 8px; }
   body.mobile #info #iWiki { padding: 2px 12px 8px; font-size: 12px; line-height: 1.7; }
