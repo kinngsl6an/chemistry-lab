@@ -951,7 +951,7 @@ LAB_TEMPLATE = r'''
     <button class="btn" id="bMode">🎨 الوضع الكرتوني</button></div>
 </div>
 <div id="expBar" class="panel">
-  <div class="eb-head"><b id="ebTitle"></b><span id="ebTime"></span><button class="btn" id="ebFold">▾</button><button class="btn" id="ebQuit">إنهاء</button></div>
+  <div class="eb-head"><b id="ebTitle"></b><span id="ebTime"></span><button class="btn" id="ebFold">▾</button></div>
   <div id="ebGoal"></div><div id="ebSteps"></div>
 </div>
 
@@ -1964,7 +1964,7 @@ function fitRoom() {
   if (!IS_MOBILE) return;
   const cs = getComputedStyle(document.body), st = $('stage') || roomEl;
   const padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
-  const hp = document.body.classList.contains('handon') && $('hpal') ? $('hpal').offsetHeight + 12 : 0;
+  const hp = 0;                                         // القائمة صارت جوّا الشريط العلوي، تنحسب بموضع المختبر
   const stTop = st.getBoundingClientRect().top + (window.scrollY || 0);
   const avail = viewH() - 70 - stTop - hp - 10;          // 70 = شريط ستريملت فوق
   const wFull = innerWidth - padX;
@@ -1978,7 +1978,7 @@ fitFrame();
 addEventListener('resize', fitRoom);
 addEventListener('load', fitFrame);
 setInterval(fitFrame, 700);                               // احتياط: لو تغيّر الطول (قائمة الإيماءات، الكاميرا...)
-if (window.ResizeObserver) { new ResizeObserver(fitRoom).observe($('top')); new ResizeObserver(fitFrame).observe(document.body); }
+if (window.ResizeObserver) { new ResizeObserver(fitRoom).observe($('top')); if ($('mbar')) new ResizeObserver(fitRoom).observe($('mbar')); new ResizeObserver(fitFrame).observe(document.body); }
 
 selectEl(current);
 logEl.innerHTML = '<div style="color:#7e8aab">اختر عنصر من القائمة السفلية، واضغط في أي مكان لإضافته تحت المؤشر. شريط الحرارة فوق: الموجب يسخّن ويشغّل التفاعلات اللي تحتاج حرارة، والسالب يبرّد ويبطّئ التفاعلات.</div>';
@@ -2822,7 +2822,6 @@ function expTick(now) {
     if (r.fin >= 2) { r.finished = true; r.secs = secs; showQuiz(0, 0); }
   }
 }
-$('ebQuit').onclick = () => { expRun = null; $('expBar').style.display = 'none'; };
 $('ebFold').onclick = () => $('expBar').classList.toggle('fold');
 function quizList() { const q = expRun.e.quiz; return typeof q === 'function' ? q() : q; }
 function showQuiz(i, correct) {
@@ -3076,6 +3075,21 @@ function oeStep(f, x, t) {
   body.mobile.handon #badge, body.mobile.handon #count, body.mobile.handon #safeBtn { display: none !important; }
   body.mobile.handon #modeSw .ml { display: none; }
   body.mobile.handon #modeSw .btn, body.mobile.handon #top .btn { padding: 5px 8px; font-size: 12px; }
+  body.mobile:not(.handon) #mbar, body.mobile:not(.handon) #mbody { display: contents; }
+  body.mobile:not(.handon) #mrow { display: none; }
+  body.mobile.handon #mbar { order: 1; display: flex; flex-direction: column; gap: 4px; padding: 4px; margin-bottom: 4px; border-radius: 14px;
+                             background: rgba(20,30,60,.92); border: 1px solid rgba(120,150,220,.25); }
+  body.mobile.handon #mbody { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+  body.mobile.handon #mbar.fold #mbody { display: none; }
+  body.mobile.handon #mbar #top, body.mobile.handon #mbar #tools { display: contents !important; }
+  body.mobile.handon #mbar #tools .grp:first-child { display: flex !important; gap: 4px; flex-wrap: nowrap; }
+  body.mobile.handon #mbar #modeSw { gap: 4px; flex-wrap: nowrap; }
+  body.mobile.handon #mbar .slider { font-size: 12px; gap: 4px; }
+  body.mobile.handon #mbar input[type=range] { width: 84px; }
+  #mrow { display: none; gap: 4px; align-items: stretch; }
+  body.mobile.handon #mrow { display: flex; }
+  #mrow #hpal { flex: 1 1 auto; min-width: 0; }
+  #mbTog { flex: 0 0 30px; width: 30px; height: 46px; padding: 0 !important; font-size: 16px; }
   body.mobile.handon #tools { order: 2 !important; padding: 4px 6px !important; margin: 0 0 4px !important; gap: 4px !important; justify-content: center; }
   body.mobile.handon #tools .lab { display: none; }
   body.mobile.handon #tools .grp:nth-child(n+2) { display: none !important; }
@@ -3129,7 +3143,21 @@ function oeStep(f, x, t) {
   const v = document.createElement('video'); v.id = 'hvid'; v.muted = true; v.playsInline = true; $('room').appendChild(v);
   const stt = document.createElement('div'); stt.id = 'hstat'; $('room').appendChild(stt);
   const co = document.createElement('div'); co.id = 'hcoach'; $('room').appendChild(co); HAND.coach = co;
-  const pal = document.createElement('div'); pal.id = 'hpal'; $('stage').insertBefore(pal, $('stage').firstChild);
+  const pal = document.createElement('div'); pal.id = 'hpal';
+  if (IS_MOBILE) {                                                   // الجوال: كل شي بشريط واحد فوق، وسهم يطويه
+    const mb = document.createElement('div'); mb.id = 'mbar';
+    const mbody = document.createElement('div'); mbody.id = 'mbody';
+    const mrow = document.createElement('div'); mrow.id = 'mrow';
+    const tog = document.createElement('button'); tog.id = 'mbTog'; tog.className = 'btn';
+    const paint = () => { tog.textContent = mb.classList.contains('fold') ? '▴' : '▾'; };
+    try { if (localStorage.getItem('labMbarFold') === '1') mb.classList.add('fold'); } catch (e) { /* التخزين غير متاح */ }
+    tog.onclick = () => {
+      mb.classList.toggle('fold'); paint();
+      try { localStorage.setItem('labMbarFold', mb.classList.contains('fold') ? '1' : '0'); } catch (e) { /* التخزين غير متاح */ }
+      setTimeout(fitRoom, 60);
+    };
+    document.body.insertBefore(mb, $('top')); mbody.append($('top'), $('tools')); mrow.append(tog, pal); mb.append(mbody, mrow); paint();
+  } else $('stage').insertBefore(pal, $('stage').firstChild);
   // نافذة الاختصارات (بالنص، تنقفل بـ ✕ أو بالضغط على الخلفية)
   const hh = document.createElement('div'); hh.id = 'hhelp';
   hh.innerHTML = '<button class="btn" id="hhClose" aria-label="إغلاق">✕</button><div class="hh-t">🖐️ اختصارات اليد</div>' + helpHTML() + TIPS_HTML +
@@ -3143,8 +3171,8 @@ function oeStep(f, x, t) {
   addEventListener('keydown', e => { if (e.key === 'Escape' && hh.classList.contains('show')) hideInfo(); });
   // اختيار طريقة التحكم
   const sw = document.createElement('div'); sw.id = 'modeSw';
-  sw.innerHTML = '<span class="ml">🎮 التحكم:</span><button class="btn mb" data-m="mouse">🖱️ ماوس / لمس</button>' +
-                 '<button class="btn mb" data-m="cam">🖐️ كاميرا (يد/يدين)</button><button class="btn" id="hHelp">❓ الاختصارات</button>';
+  sw.innerHTML = '<span class="ml">🎮 التحكم:</span><button class="btn mb" data-m="mouse">🖱️ ' + (IS_MOBILE ? 'ماوس' : 'ماوس / لمس') + '</button>' +
+                 '<button class="btn mb" data-m="cam">🖐️ ' + (IS_MOBILE ? 'يد' : 'كاميرا (يد/يدين)') + '</button><button class="btn" id="hHelp">❓' + (IS_MOBILE ? '' : ' الاختصارات') + '</button>';
   $('top').insertBefore(sw, $('top').firstChild);
   sw.querySelectorAll('.mb').forEach(b => { b.onclick = () => setMode(b.dataset.m); });
   $('hHelp').onclick = () => showHandHelp();
@@ -3236,7 +3264,7 @@ function handStop() {
 
 // ---------- الإحداثيات: اليد تغطي من شريط الأدوات فوق إلى أسفل المختبر ----------
 function handRegion() {
-  const s = $('stage').getBoundingClientRect(), t = $('top').getBoundingClientRect();
+  const s = $('stage').getBoundingClientRect(), t = ($('mbar') || $('top')).getBoundingClientRect();
   return {left: s.left, right: s.right, top: Math.min(t.top, s.top), bottom: s.bottom};
 }
 function handMap(mx, my) {
@@ -3558,7 +3586,7 @@ function handCoach(act, now) {
       if (H.edge) { msg = '↔️ يدك عند حافة الكاميرا، رجّعها للنص'; break; }
       if (H.pinch && !H.held && (H.act === 'tap' || H.act === 'none') && now - H.t0 > 450 && !openModal()) { msg = '🎯 ما في عنصر تحت المؤشر: وانت قارص حرّك يدك فوق العنصر'; break; }
     }
-    if (!msg && !(ppe.goggles && ppe.gloves && ppe.coat)) {          // تنبيه الوقاية: يختفي لما تلبسهم كلهم
+    if (!msg && !(ppe.goggles && ppe.gloves && ppe.coat) && !(document.getElementById('mbar') && document.getElementById('mbar').classList.contains('fold'))) {          // تنبيه الوقاية: يختفي لما تلبسهم كلهم
       const miss = [!ppe.goggles && '🥽 نظارات', !ppe.gloves && '🧤 قفازات', !ppe.coat && '🥼 معطف'].filter(Boolean).join(' · ');
       msg = '🛡 ارفع يدك فوق والبس الوقاية (قرصة على الزر): ' + miss;
     }
