@@ -1324,14 +1324,18 @@ function tryReact(a, b, heated) {
     need[r.B] = (need[r.B] || 0) + r.cb;
 
     const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
-    const near = parts.filter(q => !q.dead && Math.hypot(q.x - mx, q.y - my) < NEAR)
-                      .sort((p, q) => Math.hypot(p.x - mx, p.y - my) - Math.hypot(q.x - mx, q.y - my));
-    const chosen = [];
-    let ok = true;
-    for (const s in need) {
-      const picks = near.filter(q => q.s === s && !chosen.includes(q)).slice(0, need[s]);
-      if (picks.length < need[s]) { ok = false; break; }
-      chosen.push(...picks);
+    // لو باقي المواد المطلوبة (مثل H2 الثانية) مو قريبة، نوسّع البحث: الغازات تتناثر بسرعة وما تجتمع كلها بنفس اللحظة
+    let chosen = [], ok = false;
+    for (const R of [NEAR, NEAR * 2.6]) {
+      const near = parts.filter(q => !q.dead && Math.hypot(q.x - mx, q.y - my) < R)
+                        .sort((p, q) => Math.hypot(p.x - mx, p.y - my) - Math.hypot(q.x - mx, q.y - my));
+      chosen = []; ok = true;
+      for (const s in need) {
+        const picks = near.filter(q => q.s === s && !chosen.includes(q)).slice(0, need[s]);
+        if (picks.length < need[s]) { ok = false; break; }
+        chosen.push(...picks);
+      }
+      if (ok) break;
     }
     if (!ok) continue;
 
@@ -3797,8 +3801,4 @@ with tab2:
         st.write(f"- المستهلك: {term(times * ca, a)} و {term(times * cb, b)}")
         st.write("- الناتج: " + " + ".join(term(n, p) for p, n in prods))
 
-    with st.expander(f"عرض كل التفاعلات ({len(ALL_RXN)})"):
-        st.dataframe([
-            {"الفئة": c, "التفاعل": rr[0], "المعادلة": equation(rr)}
-            for c, rs in CATEGORIES.items() for rr in rs
-        ])
+    with s
