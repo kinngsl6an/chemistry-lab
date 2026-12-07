@@ -935,7 +935,7 @@ LAB_TEMPLATE = r'''
   <button class="btn" id="safeBtn">📘 احتياطات السلامة</button>
   <button class="btn" id="toolsBtn">🛠 أدوات</button>
   <button class="btn" id="clear">🗑 امسح الكل</button>
-  <label class="slider">🌡 الحرارة <input type="range" id="temp" min="-100" max="100" step="5" value="25"> <span id="tval">25°م</span></label>
+  <label class="slider">🌡 الحرارة <input type="range" id="temp" min="-100" max="100" step="5" value="25"> <span id="tval">25°C</span></label>
   <label class="slider" id="cntLab">عدد الوحدات <input type="number" id="cnt" min="1" max="160" value="1"></label>
   <label class="slider" id="gLab">⬇ الجاذبية <input type="range" id="g" min="0" max="2" step="0.05" value="1"></label>
   <span id="badge"></span>
@@ -1209,7 +1209,7 @@ function boxDist(bx, c) {
 }
 function touching(a, b) {
   const m = 3;
-  if (a.kind === 'gas' && b.kind === 'gas') return Math.hypot(b.x - a.x, b.y - a.y) <= GAS_REACH;
+  if (a.kind === 'gas' && b.kind === 'gas') return Math.hypot(b.x - a.x, b.y - a.y) <= Math.max(GAS_REACH, rad(a) + rad(b) + 8);   // الغازات تتباعد بالتصادم لمسافة نصفي القطرين، فلازم المدى يغطيها وإلا ما تتفاعل أبداً
   if (a.kind === 'box' && b.kind === 'box') return Math.abs(b.x - a.x) <= 2 * BOX + m && Math.abs(b.y - a.y) <= 2 * BOX + m;
   if (a.kind === 'box') return boxDist(a, b) <= rad(b) + m;
   if (b.kind === 'box') return boxDist(b, a) <= rad(a) + m;
@@ -2064,7 +2064,7 @@ function setTc(v) {
   Tc = v;
   temp = v >= 25 ? Math.min(1, (v - 25) / 175) : Math.max(-1, (v - 25) / 125);
   heatOn = temp > 0;
-  $('tval').textContent = v + '°م';
+  $('tval').textContent = v + '°C';
 }
 $('temp').oninput = () => setTc(parseInt($('temp').value, 10));
 function nearFireP(p) {
@@ -3112,7 +3112,9 @@ function oeStep(f, x, t) {
   body.mobile #info .i-stat { padding: 6px 8px; }
   body.mobile #info #iWiki { padding: 2px 12px 8px; font-size: 12px; line-height: 1.7; }
   body.mobile #info #iAdd { width: calc(100% - 24px); margin: 0 12px 12px; padding: 12px; }
-  body.mobile #ebFold { display: none !important; }   /* السهم ما له فايدة بالجوال: الشريط دايم مفتوح */
+  body.mobile #ebFold { display: none !important; }
+  body.mobile #expBar:has(#ebTitle:empty) { display: none !important; }   /* شريط التجارب الفاضي ياخذ مساحة بدون فايدة */
+  body.mobile #safeBtn { display: none !important; }   /* السهم ما له فايدة بالجوال: الشريط دايم مفتوح */
   body.mobile #hhelp .hh-f { position: sticky; bottom: -16px; background: #101830; padding: 8px 0 4px; }
   #hhelp { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(560px, 94%); max-height: calc(100% - 16px);
            overflow: auto; display: none; z-index: 70; background: rgba(16,24,46,.98); border: 1px solid rgba(120,150,220,.3);
@@ -3801,4 +3803,8 @@ with tab2:
         st.write(f"- المستهلك: {term(times * ca, a)} و {term(times * cb, b)}")
         st.write("- الناتج: " + " + ".join(term(n, p) for p, n in prods))
 
-    with s
+    with st.expander(f"عرض كل التفاعلات ({len(ALL_RXN)})"):
+        st.dataframe([
+            {"الفئة": c, "التفاعل": rr[0], "المعادلة": equation(rr)}
+            for c, rs in CATEGORIES.items() for rr in rs
+        ])
