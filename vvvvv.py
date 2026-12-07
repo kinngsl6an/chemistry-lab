@@ -3004,7 +3004,7 @@ function uiTick(now, dt) {
     const f = $('safeFill'); f.style.width = s + '%'; f.style.background = s > 60 ? '#3ad07a' : s > 30 ? '#f2b134' : '#e04b3a';
   }
   qAcc += dt;
-  if (qAcc > 0.5) { qAcc = 0; qtyRender(); expTick(now); }
+  if (qAcc > 0.5) { qAcc = 0; if (!(IS_MOBILE && document.body.classList.contains('handon'))) qtyRender(); expTick(now); }
 }
 setTc(25);
 syncPpe();
@@ -3165,6 +3165,13 @@ function oeStep(f, x, t) {
   body.mobile #hpal .hchip b { font-size: 16px; }
   body.mobile #hpal .hchip small { font-size: 9.5px; }
   body.mobile #hpal .hnav, body.mobile #hpal .hgrp { height: 42px; font-size: 10.5px; white-space: normal; padding: 2px; }
+  #hmsg { display: none; min-height: 0; }
+  body.mobile.handon #hmsg { display: block; }
+  body.mobile #hmsg #hstat, body.mobile #hmsg #hcoach { position: static; transform: none; max-width: none; width: 100%; box-sizing: border-box;
+       padding: 3px 10px; border-radius: 9px; font-size: 11.5px; line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  body.mobile #hmsg #hstat { border: none; background: rgba(10,16,34,.55); }
+  body.mobile #hmsg #hcoach.show ~ #hstat { display: none !important; }      /* التنبيه يحل محل الحالة بنفس السطر */
+  body.mobile #hmsg #hcoach { margin-bottom: 0; }
   #hcoach { position: absolute; top: 46px; left: 50%; transform: translateX(-50%); z-index: 6; display: none; padding: 7px 14px;
             border-radius: 12px; background: rgba(110,72,0,.94); color: #fff3d6; border: 1px solid #ffd38a; font-size: 13px;
             font-weight: 700; max-width: 92%; text-align: center; line-height: 1.6; }
@@ -3203,6 +3210,9 @@ function oeStep(f, x, t) {
   sw.querySelectorAll('.mb').forEach(b => { b.onclick = () => setMode(b.dataset.m); });
   $('hHelp').onclick = () => showHandHelp();
   HAND.vid = v; HAND.cvs = cvs; HAND.stat = stt; HAND.pal = pal;
+  if (IS_MOBILE && $('mbar')) {                                       // الجوال: الحالة والتنبيه بسطر رفيع داخل الشريط العلوي (مو فوق المختبر)
+    const wrap = document.createElement('div'); wrap.id = 'hmsg'; wrap.append(co, stt); $('mbar').insertBefore(wrap, $('mrow'));
+  }
 })();
 function showHandHelp() { const hh = $('hhelp'); hh.classList.add('show'); hh.scrollTop = 0; $('iBack').classList.add('show'); }
 function hStat(t) { HAND.stat.textContent = t; }
@@ -3255,7 +3265,7 @@ async function handStart() {
   HAND.starting = true; syncMode(); HAND.stat.classList.remove('err');
   document.body.classList.add('handon'); hStat('⏳ جاري تشغيل الكاميرا…');
   try {
-    const stream = await navigator.mediaDevices.getUserMedia({video: {width: {ideal: IS_MOBILE ? 320 : 640}, height: {ideal: IS_MOBILE ? 240 : 480}, frameRate: {ideal: IS_MOBILE ? 30 : 60}, facingMode: 'user'}, audio: false});
+    const stream = await navigator.mediaDevices.getUserMedia({video: {width: {ideal: IS_MOBILE ? 480 : 640}, height: {ideal: IS_MOBILE ? 360 : 480}, frameRate: {ideal: 60}, facingMode: 'user'}, audio: false});
     HAND.vid.srcObject = stream; await HAND.vid.play(); HAND.vid.classList.toggle('live', HAND.vid.videoWidth > 0);
     if (!HAND.lmk) {
       hStat('⏳ تحميل مكتبة اليد (أول مرة بس)…');
@@ -3319,7 +3329,7 @@ function handGrab(H, p) {
   for (const O of HANDS) if (O !== H && O.held === p) {              // نقل مباشر من اليد الثانية بدون ما ينفك
     O.held = null; O.act = 'none'; O.infoDone = true;
   }
-  p.hd = true; p.hc = H.colOn; p.vx = 0; p.vy = 0; p.thr = 0; handleTouch(p); H.held = p; H.trail = [];
+  p.hd = true; p.hc = H.colOn; p.vx = 0; p.vy = 0; p.thr = 0; handleTouch(p); H.held = p; H.trail = []; H.tx = undefined;
 }
 // سرعة الرمي: من حركة الكف (مو مؤشر الأصابع) قبل لحظة بداية الفتح. تدمج المتوسط مع أسرع قفزة
 function velFrom(arr, onset, pos) {
@@ -3367,7 +3377,7 @@ function handSlider(H) {
   const v = Math.max(mn, Math.min(mx, Math.round((mn + f * (mx - mn)) / st) * st));
   if (+s.value !== v) { s.value = v; s.dispatchEvent(new Event('input', {bubbles: true})); }
 }
-function openModal() { return ['info', 'hhelp'].map($).find(e => e && e.classList.contains('show')); }
+function openHandModal() { return ['info', 'hhelp'].map($).find(e => e && e.classList.contains('show')); }
 
 // ---------- القرصة: بداية / حركة / نهاية (لكل يد لحالها) ----------
 function handPinchStart(H) {
@@ -3377,7 +3387,7 @@ function handPinchStart(H) {
   // موضع المؤشر قبل ما تضم أصابعك بلحظة (الضم نفسه يحرك المؤشر شوي)
   const old = H.hist.find(h => now - h.t < 120), px = old ? old.cx : H.cx, py = old ? old.cy : H.cy;
   H.sx = px; H.sy = py;
-  const el = document.elementFromPoint(px, py), pt = labXY(px, py), m = openModal();
+  const el = document.elementFromPoint(px, py), pt = labXY(px, py), m = openHandModal();
   if (m) {                                                           // نافذة مفتوحة: قرصة برّاها أو على ✕ تقفلها
     if (!el || !el.closest('#' + m.id)) { hideInfo(); H.act = 'none'; return; }
     const ib = el.closest('button'); H.act = ib ? 'btn' : 'none'; H.btn = ib; return;
@@ -3420,11 +3430,24 @@ function handPinchMove(H) {
   if (p.dead || !parts.includes(p)) { p.hd = false; H.held = null; return; }
   const pt = labXY(H.cx, H.cy), r = rad(p);
   const nx = Math.max(r, Math.min(W - r, pt.x)), ny = Math.max(r, Math.min(FLOOR - r, pt.y));
-  p.vx = 0; p.vy = 0; p.x = nx; p.y = ny;
+  p.vx = 0; p.vy = 0; H.tx = nx; H.ty = ny;                         // الهدف بس: العنصر يمشي له بسلاسة كل فريم (handSmoothTick)
   (H.trail = H.trail || []).push({t: performance.now(), x: nx, y: ny}); while (H.trail.length && performance.now() - H.trail[0].t > 450) H.trail.shift();
   contactMerge(p);
   if (H.act === 'grab' && H.moved < 18 && !H.infoDone && performance.now() - H.t0 > 1000) {
     H.infoDone = true; const s = p.s; handDrop(H); showInfo(s);          // قرصة مطولة = معلومات
+  }
+}
+function handSmoothTick(dt) {
+  const a = 1 - Math.exp(-dt / 0.025);                              // نعومة قصيرة: حركة سلسة بدون تأخير ملحوظ
+  for (const H of HANDS) {
+    if (!H.has) { H.dx = undefined; continue; }
+    if (H.dx === undefined) { H.dx = H.cx; H.dy = H.cy; }
+    H.dx += (H.cx - H.dx) * a; H.dy += (H.cy - H.dy) * a;
+    const p = H.held;
+    if (p && H.pinch && H.tx !== undefined && !p.dead) {
+      p.x += (H.tx - p.x) * a; p.y += (H.ty - p.y) * a; p.vx = 0; p.vy = 0;
+      contactMerge(p);
+    }
   }
 }
 function handPinchEnd(H, tEnd) {
@@ -3539,7 +3562,7 @@ function handGesture(H, lm, ar, now) {
     H.ax = (H.ax === undefined || now - H.gT < 60) ? am.x : H.ax + (am.x - H.ax) * 0.6;
     H.ay = (H.ay === undefined || now - H.gT < 60) ? am.y : H.ay + (am.y - H.ay) * 0.6;
   }
-  if (!g || openModal()) return;
+  if (!g || openHandModal()) return;
   const tsl = $('temp');
   const setT = v => { v = Math.max(+tsl.min, Math.min(+tsl.max, v)); if (+tsl.value !== v) { tsl.value = v; tsl.dispatchEvent(new Event('input', {bubbles: true})); } };
   if (g === 'cross' || g === 'love') {                               // مستمر: يشتغل فوراً ويكمل كل ربع ثانية
@@ -3606,20 +3629,20 @@ function handCoach(act, now) {
   let msg = '';
   if (!act.length) {
     if (!HAND.noSince) HAND.noSince = now;
-    if (now - HAND.noSince > 2500) msg = '💡 ما أشوف يدك: ارفعها قدام الكاميرا وتبان كاملة، وزد الإضاءة';
+    if (now - HAND.noSince > 2500) msg = '💡 ما أشوف يدك: ارفعها قدام الكاميرا';
   } else {
     HAND.noSince = 0;
     for (const H of act) {
-      if (H.size < 0.09) { msg = '📏 قرّب يدك من الكاميرا شوي'; break; }
-      if (H.size > 0.34) { msg = '📏 ابعد يدك شوي، لازم تبان كاملة'; break; }
-      if (H.edge) { msg = '↔️ يدك عند حافة الكاميرا، رجّعها للنص'; break; }
-      if (H.pinch && !H.held && (H.act === 'tap' || H.act === 'none') && now - H.t0 > 450 && !openModal()) { msg = '🎯 ما في عنصر تحت المؤشر: وانت قارص حرّك يدك فوق العنصر'; break; }
+      if (H.size < 0.09) { msg = '📏 قرّب يدك شوي'; break; }
+      if (H.size > 0.34) { msg = '📏 ابعد يدك شوي'; break; }
+      if (H.edge) { msg = '↔️ رجّع يدك للنص'; break; }
+      if (H.pinch && !H.held && (H.act === 'tap' || H.act === 'none') && now - H.t0 > 450 && !openHandModal()) { msg = '🎯 حرّك يدك فوق عنصر وانت قارص'; break; }
     }
     if (!msg && !(ppe.goggles && ppe.gloves && ppe.coat)) {          // تنبيه الوقاية: يختفي لما تلبسهم كلهم
-      const miss = [!ppe.goggles && '🥽 نظارات', !ppe.gloves && '🧤 قفازات', !ppe.coat && '🥼 معطف'].filter(Boolean).join(' · ');
-      msg = '🛡 ارفع يدك فوق والبس الوقاية (قرصة على الزر): ' + miss;
+      const miss = [!ppe.goggles && '🥽', !ppe.gloves && '🧤', !ppe.coat && '🥼'].filter(Boolean).join(' ');
+      msg = '🛡 البس الوقاية: ' + miss;
     }
-    if (!msg && now < HAND.intro) msg = '💡 خلّ يدك كاملة بالنافذة الصغيرة وباطن الكف للكاميرا';
+    if (!msg && now < HAND.intro) msg = '💡 خلّ يدك كاملة بالنافذة الصغيرة';
   }
   if (msg !== HAND.cMsg) { HAND.cMsg = msg; HAND.cSince = now; }
   HAND.coach.textContent = msg;
@@ -3634,8 +3657,9 @@ function handDraw() {
   if (!HAND.on) return;
   for (const H of HANDS) {
     if (!H.lm || !H.has) continue;
+    const HX = H.dx === undefined ? H.cx : H.dx, HY = H.dy === undefined ? H.cy : H.dy;
     const lm = H.lm, mx = (lm[4].x + lm[8].x) / 2, my = (lm[4].y + lm[8].y) / 2, K = IS_MOBILE ? 380 : 560;
-    const P = l => [H.cx - (l.x - mx) * K, H.cy + (l.y - my) * K], tip = H.pinch ? H.colOn : H.col;
+    const P = l => [HX - (l.x - mx) * K, HY + (l.y - my) * K], tip = H.pinch ? H.colOn : H.col;
     g.lineCap = 'round'; g.lineWidth = 5; g.strokeStyle = 'rgba(255,255,255,.75)';
     for (const [a, b] of HAND_LINES) { const A = P(lm[a]), B = P(lm[b]); g.beginPath(); g.moveTo(A[0], A[1]); g.lineTo(B[0], B[1]); g.stroke(); }
     lm.forEach((l, i) => {
@@ -3653,16 +3677,16 @@ function handDraw() {
       g.moveTo(H.ax, H.ay - 30); g.lineTo(H.ax, H.ay - 8); g.moveTo(H.ax, H.ay + 8); g.lineTo(H.ax, H.ay + 30); g.stroke();
     }
     if (H.gShow && !H.pinch) {                                                  // إيموجي الإيماءة وفوقه حلقة تعبّي
-      g.font = '34px sans-serif'; g.textAlign = 'center'; g.globalAlpha = 0.5 + 0.5 * H.gP; g.fillText(GEST[H.gShow].e, H.cx, H.cy - 44); g.globalAlpha = 1;
-      g.lineWidth = 4; g.strokeStyle = H.gP >= 1 ? '#4cff8a' : '#ffffff'; g.beginPath(); g.arc(H.cx, H.cy - 54, 26, -1.57, -1.57 + 6.283 * H.gP); g.stroke();
+      g.font = '34px sans-serif'; g.textAlign = 'center'; g.globalAlpha = 0.5 + 0.5 * H.gP; g.fillText(GEST[H.gShow].e, HX, HY - 44); g.globalAlpha = 1;
+      g.lineWidth = 4; g.strokeStyle = H.gP >= 1 ? '#4cff8a' : '#ffffff'; g.beginPath(); g.arc(HX, HY - 54, 26, -1.57, -1.57 + 6.283 * H.gP); g.stroke();
     }
     if (H.fs && !H.pinch) {                                                 // خمس نقاط: ✔ الإصبع ممدود، فارغة = مثني (يساعدك تشوف وش تشوف الكاميرا)
-      for (let i = 0; i < 5; i++) { g.beginPath(); g.arc(H.cx - 40 + i * 20, H.cy + 48, 6, 0, 6.283); g.lineWidth = 2; g.strokeStyle = 'rgba(255,255,255,.8)'; g.stroke(); g.fillStyle = 'rgba(76,255,138,' + (H.fs[i] > 0.5 ? 0.95 : 0.1) + ')'; g.fill(); }
+      for (let i = 0; i < 5; i++) { g.beginPath(); g.arc(HX - 40 + i * 20, HY + 48, 6, 0, 6.283); g.lineWidth = 2; g.strokeStyle = 'rgba(255,255,255,.8)'; g.stroke(); g.fillStyle = 'rgba(76,255,138,' + (H.fs[i] > 0.5 ? 0.95 : 0.1) + ')'; g.fill(); }
     }
-    g.lineWidth = 4; g.strokeStyle = tip; g.beginPath(); g.arc(H.cx, H.cy, H.pinch ? 12 : 12 + 26 * c01(((H.d || 0.8) - 0.3) / 0.5), 0, 6.283); g.stroke();
+    g.lineWidth = 4; g.strokeStyle = tip; g.beginPath(); g.arc(HX, HY, H.pinch ? 12 : 12 + 26 * c01(((H.d || 0.8) - 0.3) / 0.5), 0, 6.283); g.stroke();
     if (H.pinch && H.act === 'grab' && H.held && H.moved < 18) {              // شريط القرصة المطولة
       const f = Math.min(1, (performance.now() - H.t0 - 300) / 700);
-      if (f > 0) { g.strokeStyle = '#ffffff'; g.lineWidth = 5; g.beginPath(); g.arc(H.cx, H.cy, 28, -1.57, -1.57 + 6.283 * f); g.stroke(); }
+      if (f > 0) { g.strokeStyle = '#ffffff'; g.lineWidth = 5; g.beginPath(); g.arc(HX, HY, 28, -1.57, -1.57 + 6.283 * f); g.stroke(); }
     }
   }
 }
@@ -3671,11 +3695,17 @@ function handDetect() {
   const t0 = performance.now();
   try { const res = HAND.lmk.detectForVideo(HAND.vid, t0); handsUpdate(res.landmarks || []); } catch (e) { /* فريم تالف */ }
   HAND.ms = lerp(HAND.ms, performance.now() - t0, 0.1);
+  HAND.nDet = (HAND.nDet || 0) + 1;
+  if (IS_MOBILE && !HAND.one && HAND.nDet > 60 && HAND.ms > 34 && HAND.lmk.setOptions) {   // بطيء: يد وحدة بدل يدين
+    HAND.one = true;
+    try { HAND.lmk.setOptions({numHands: 1}); } catch (e) { /* ما يدعمها */ }
+    HAND.note = {msg: '⚡ جهازك بطيء: خففت التتبع ليد وحدة', until: performance.now() + 3500};
+  }
 }
 function handKick() {
   const v = HAND.vid;
   if (!v.requestVideoFrameCallback) return;
-  v.requestVideoFrameCallback(function cb(t) { if (!HAND.on) return; if (!IS_MOBILE || t - (HAND.lastDet || 0) >= 28) { HAND.lastDet = t; handDetect(); } v.requestVideoFrameCallback(cb); });
+  v.requestVideoFrameCallback(function cb() { if (!HAND.on) return; handDetect(); v.requestVideoFrameCallback(cb); });
 }
 function handLoop() {
   requestAnimationFrame(handLoop);
@@ -3697,6 +3727,7 @@ function frame(now) {
   if (IS_MOBILE && SUB > 1 && frameEma > 42) SUB = 1;              // الجهاز بطيء: خفّف الفيزياء تلقائياً
   dt = Math.min(dt, 0.033);
   last = now;
+  handSmoothTick(dt);
   if (!paused) for (let s = 0; s < SUB; s++) physics(dt / SUB);
   updateWobble();
   for (const f of flashes) f.t += dt * 2;
