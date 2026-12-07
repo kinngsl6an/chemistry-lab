@@ -1017,7 +1017,7 @@ const MIN_SPEED_GAS = 55;         // حد التصادم القوي للغازا
 const HOT_T = 0.3;                // من هذي الحرارة فصاعداً تشتغل التفاعلات اللي تحتاج حرارة
 const MIN_SPEED = 90;             // أقل سرعة تصادم يصير فيها التفاعل
 const NEAR = 80;
-const SUB = 4;
+let SUB = IS_MOBILE ? 2 : 4, frameEma = 16, lastCount = '';   // الجوال: خطوتين فيزياء بالفريم بدل ٤
 const GAS_MAX = 80;
 const GAS_REACH = 40;             // مسافة امتزاج الغازات: الغازات القريبة تقدر تتفاعل
 
@@ -1216,7 +1216,10 @@ function touching(a, b) {
   return Math.hypot(b.x - a.x, b.y - a.y) <= rad(a) + rad(b) + m;
 }
 
-function scanContacts(list) {
+let _rsz = -1; const REACT_SP = new Set();
+function scanContacts(all) {
+  if (PAIRSET.size !== _rsz) { _rsz = PAIRSET.size; REACT_SP.clear(); for (const k of PAIRSET) for (const x of k.split('|')) REACT_SP.add(x); }
+  const list = all.filter(p => REACT_SP.has(p.s));
   const pairs = [];
   for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
     const a = list[i], b = list[j];
@@ -2433,25 +2436,34 @@ function drawLiquidsReal() {
   if (!liq.length) return;
   lctx.clearRect(0, 0, W, H);
   const R = DR * 1.05, reach = 2 * DR * 1.25;
+  const col = liq.map(liqColor), dcol = IS_MOBILE ? null : col.map(c => mix(c, '#000000', 0.3));
+  const links = !(IS_MOBILE && liq.length > 40);
   const pass = (grow, dark) => {
-    lctx.lineCap = 'round';
-    for (let i = 0; i < liq.length; i++) for (let j = i + 1; j < liq.length; j++) {
-      const a = liq[i], b = liq[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
-      if (d > reach) continue;
-      const rel = Math.hypot(b.vx - a.vx, b.vy - a.vy);
-      const k = Math.max(0, 1 - rel / 380) * Math.min(1, (reach - d) / (DR * 0.6) + 0.2);   // الحركة السريعة تفصلهم
-      if (k < 0.12) continue;
-      lctx.strokeStyle = dark ? mix(liqColor(a), '#000000', 0.3) : liqColor(a);
-      lctx.lineWidth = 2 * (R + grow) * (0.35 + 0.65 * k);
-      lctx.beginPath(); lctx.moveTo(a.x, a.y); lctx.lineTo(b.x, b.y); lctx.stroke();
+    const C = dark ? dcol : col;
+    if (links) {
+      lctx.lineCap = 'round';
+      for (let i = 0; i < liq.length; i++) for (let j = i + 1; j < liq.length; j++) {
+        const a = liq[i], b = liq[j], dx = b.x - a.x, dy = b.y - a.y;
+        if (dx > reach || dx < -reach || dy > reach || dy < -reach) continue;
+        const d = Math.hypot(dx, dy);
+        if (d > reach) continue;
+        const rel = Math.hypot(b.vx - a.vx, b.vy - a.vy);
+        const k = Math.max(0, 1 - rel / 380) * Math.min(1, (reach - d) / (DR * 0.6) + 0.2);   // الحركة السريعة تفصلهم
+        if (k < 0.12) continue;
+        lctx.strokeStyle = C[i];
+        lctx.lineWidth = 2 * (R + grow) * (0.35 + 0.65 * k);
+        lctx.beginPath(); lctx.moveTo(a.x, a.y); lctx.lineTo(b.x, b.y); lctx.stroke();
+      }
     }
-    for (const p of liq) {
+    for (let i = 0; i < liq.length; i++) {
+      const p = liq[i];
       const sp = Math.hypot(p.vx, p.vy), st = Math.min(0.25, sp / 1100 + (p.wob || 0) * 0.25), ang = sp > 5 ? Math.atan2(p.vy, p.vx) : 0;
-      lctx.fillStyle = dark ? mix(liqColor(p), '#000000', 0.3) : liqColor(p);
+      lctx.fillStyle = C[i];
       lctx.beginPath(); lctx.ellipse(p.x, p.y, (R + grow) * (1 + st), (R + grow) * (1 - st * 0.6), ang, 0, 6.283); lctx.fill();
     }
   };
-  pass(2.2, true); pass(0, false);
+  if (dcol) pass(2.2, true);
+  pass(0, false);
   ctx.save(); ctx.globalAlpha = 0.8; ctx.drawImage(liqCv, 0, 0); ctx.restore();
   for (const p of liq) {
     ctx.fillStyle = 'rgba(255,255,255,.55)';
@@ -3243,7 +3255,7 @@ async function handStart() {
   HAND.starting = true; syncMode(); HAND.stat.classList.remove('err');
   document.body.classList.add('handon'); hStat('⏳ جاري تشغيل الكاميرا…');
   try {
-    const stream = await navigator.mediaDevices.getUserMedia({video: {width: {ideal: 640}, height: {ideal: 480}, frameRate: {ideal: 60}, facingMode: 'user'}, audio: false});
+    const stream = await navigator.mediaDevices.getUserMedia({video: {width: {ideal: IS_MOBILE ? 320 : 640}, height: {ideal: IS_MOBILE ? 240 : 480}, frameRate: {ideal: IS_MOBILE ? 30 : 60}, facingMode: 'user'}, audio: false});
     HAND.vid.srcObject = stream; await HAND.vid.play(); HAND.vid.classList.toggle('live', HAND.vid.videoWidth > 0);
     if (!HAND.lmk) {
       hStat('⏳ تحميل مكتبة اليد (أول مرة بس)…');
@@ -3494,7 +3506,7 @@ function classifyHand(lm, ar) {
     if (g === 'thumb' && f.up < 0.8) continue;                        // الإبهام لازم لفوق
     if (g === 'gun') {                                                // المسدس الحقيقي: يد طبيعية مرتاحة ما تحسب
       const curl = Math.min(1 - fs[2], 1 - fs[3], 1 - fs[4]);
-      if (curl < 0.78 || fs[1] < 0.8 || fs[0] < 0.6 || f.cosTI > 0.8 || f.midGap < 0.5) continue;
+      if (curl < 0.7 || fs[1] < 0.7 || fs[0] < 0.5 || f.cosTI > 0.85 || f.midGap < 0.45) continue;
     }
     let sum = 0, n = 0, mn = 1;
     GPAT[g].forEach((w, i) => { if (w === null) return; const v = w ? fs[i] : 1 - fs[i]; sum += v; n++; mn = Math.min(mn, v); });
@@ -3509,13 +3521,14 @@ function handGesture(H, lm, ar, now) {
   const c = classifyHand(lm, ar); H.fs = c.fs;
   if (now < (H.gQuiet || 0)) { H.g = null; H.gv = []; H.gShow = null; H.gP = 0; return; }   // بعد فك القرصة: فتح الأصابع يشبه 🔫/🤟، لا تحسبه
   if (H.d < 0.5) c.g = null;                                          // الإبهام والسبابة قريبين = قرصة، مو إيماءة
-  H.gv = H.gv || []; H.gv.push({t: now, g: c.g}); while (H.gv.length && now - H.gv[0].t > 240) H.gv.shift();
+  H.gv = H.gv || []; H.gv.push({t: now, g: c.g}); while (H.gv.length && now - H.gv[0].t > (IS_MOBILE ? 380 : 240)) H.gv.shift();
   const cnt = {}; let best = null, bn = 0;
   for (const v of H.gv) if (v.g) { cnt[v.g] = (cnt[v.g] || 0) + 1; if (cnt[v.g] > bn) { bn = cnt[v.g]; best = v.g; } }
-  const n = H.gv.length, need = best === 'gun' ? Math.max(3, Math.ceil(n * 0.8)) : Math.max(2, Math.ceil(n * 0.55));
+  const n = H.gv.length, need = best === 'gun' ? Math.max(2, Math.ceil(n * 0.5)) : Math.max(2, Math.ceil(n * 0.55));
   let g = (best && bn >= need) ? best : null;
-  if (!g && H.g && (cnt[H.g] || 0) >= Math.max(1, Math.ceil(n * 0.35))) g = H.g;   // نثبّت الإيماءة الحالية لو تذبذبت شوي
-  if (g !== H.g) { H.g = g; H.gT = now; H.gAt = 0; }
+  if (!g && H.g && (cnt[H.g] || 0) >= (H.g === 'gun' ? 1 : Math.max(1, Math.ceil(n * 0.35)))) g = H.g;   // نثبّت الإيماءة الحالية لو تذبذبت شوي
+  if (g === 'gun') { if (!H.gunT0 || now - (H.gunLast || 0) > 400) H.gunT0 = now; H.gunLast = now; }
+  if (g !== H.g) { H.g = g; H.gT = (g === 'gun' && H.gunT0) ? H.gunT0 : now; H.gAt = 0; }
   H.gShow = g || best; H.gP = g ? (g === 'gun' ? c01((now - H.gT) / 450) : 1) : (best ? c01(bn / need) : 0);
   if (H.gShow === 'peace' || H.g === 'peace') {                       // مكان الصنع: بين رأسي السبابة والوسطى
     const sm = handMap(1 - (lm[8].x + lm[12].x) / 2, (lm[8].y + lm[12].y) / 2);
@@ -3541,13 +3554,15 @@ function handGesture(H, lm, ar, now) {
   } else if (g === 'gun') {                                           // يقتل أقرب عنصر لنقطة التصويب ويختفي كلياً
     if (now - H.gT > 450 && now - H.gAt > 500) {                      // لازم تثبّت المسدس نص ثانية قبل ما يطلق
       const pt = labXY(H.ax, H.ay);
-      if (pt.inside) {
+      if (!pt.inside) { H.gAt = now; HAND.note = {msg: '🎯 وجّه المسدس داخل المختبر', until: now + 900}; }
+      else {
         let tgt = null, bd = 1e9;
         for (const q of parts) {
           if (q.dead) continue;
           const d = q.kind === 'box' ? Math.max(Math.abs(pt.x - q.x), Math.abs(pt.y - q.y)) - BOX : Math.hypot(pt.x - q.x, pt.y - q.y) - rad(q);
-          if (d < 60 && d < bd) { bd = d; tgt = q; }
+          if (d < (IS_MOBILE ? 170 : 110) && d < bd) { bd = d; tgt = q; }   // المدى أوسع بالجوال لأن المختبر صغير والتصويب بالهواء مو دقيق
         }
+        if (!tgt) { H.gAt = now; HAND.note = {msg: parts.length ? '🎯 قرّب رأس السبابة من عنصر' : '🎯 ما فيه عناصر تنقتل', until: now + 900}; }
         if (tgt) {
           H.gAt = now; tgt.dead = true; tgt.hd = false;
           for (const O of HANDS) if (O.held === tgt) O.held = null;
@@ -3613,6 +3628,8 @@ function handCoach(act, now) {
 function handDraw() {
   const c = HAND.cvs;
   if (c.width !== innerWidth || c.height !== innerHeight) { c.width = innerWidth; c.height = innerHeight; }
+  if (!HAND.on) { if (HAND.cleared) return; HAND.cleared = true; }
+  else HAND.cleared = false;
   const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height);
   if (!HAND.on) return;
   for (const H of HANDS) {
@@ -3658,7 +3675,7 @@ function handDetect() {
 function handKick() {
   const v = HAND.vid;
   if (!v.requestVideoFrameCallback) return;
-  v.requestVideoFrameCallback(function cb() { if (!HAND.on) return; handDetect(); v.requestVideoFrameCallback(cb); });
+  v.requestVideoFrameCallback(function cb(t) { if (!HAND.on) return; if (!IS_MOBILE || t - (HAND.lastDet || 0) >= 28) { HAND.lastDet = t; handDetect(); } v.requestVideoFrameCallback(cb); });
 }
 function handLoop() {
   requestAnimationFrame(handLoop);
@@ -3676,6 +3693,8 @@ let last = performance.now();
 function frame(now) {
   let dt = (now - last) / 1000;
   if (!(dt > 0)) dt = 0;
+  frameEma = frameEma * 0.95 + Math.min(200, dt * 1000) * 0.05;
+  if (IS_MOBILE && SUB > 1 && frameEma > 42) SUB = 1;              // الجهاز بطيء: خفّف الفيزياء تلقائياً
   dt = Math.min(dt, 0.033);
   last = now;
   if (!paused) for (let s = 0; s < SUB; s++) physics(dt / SUB);
@@ -3686,7 +3705,7 @@ function frame(now) {
   if (!paused) { fxTick(dt); hazardTick(dt); expTick(now); }
   if (realMode) drawRealScene(now); else draw(now);
   uiTick(now, dt);
-  countEl.textContent = 'الوحدات: ' + parts.length;
+  const ct = 'الوحدات: ' + parts.length; if (ct !== lastCount) { lastCount = ct; countEl.textContent = ct; }
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
