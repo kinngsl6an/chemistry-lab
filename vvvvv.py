@@ -926,10 +926,99 @@ LAB_TEMPLATE = r'''
   #info #iWiki:not(:empty)::before { content: '📖 من ويكيبيديا'; display: block; margin-bottom: 4px;
                                      font-size: 11.5px; font-weight: 700; color: #8c97b5; }
   #info #iAdd { width: calc(100% - 28px); margin: 0 14px 14px; padding: 11px; font-size: 14px; border-radius: 12px; }
+  /* ===== تصميم أبيض: المختبر في النص والمواد شريط تحت ===== */
+  :root { --ink: #111318; --line: #e7e7ea; --ac: #ff5a1f; --soft: #f5f5f6; }
+  html body { background: #fff !important; color: var(--ink) !important; }
+  .head { display: none; }
+  html body :is(#top,#tools,#dock,#mbar,#setPanel,#info,#hhelp,#modalCard,.card,#expBar,#qty,#log,#nav) { background: #fff !important; color: var(--ink) !important; border: 1px solid var(--line) !important; border-radius: 18px; box-shadow: 0 8px 28px rgba(17,19,24,.08) !important; }
+  html body :is(#top,#tools,#setPanel,#info,#hhelp,#modalCard,.card,#expBar,#qty,#log,#dock) :is(span,label,div,b,small,h3,td,th,li,summary,a) { color: var(--ink) !important; }
+  html body :is(.btn,.tab,.chip), html body #hpal :is(.hchip,.hnav) { background: var(--soft) !important; color: var(--ink) !important; border: 1px solid var(--line) !important; border-radius: 999px; box-shadow: none; text-decoration: none; transition: transform .15s, background .2s; }
+  html body :is(.btn,.tab,.chip):hover { transform: translateY(-2px); background: #ffe9e0 !important; }
+  html body :is(.btn.on,.btn.tg.on,.tab.on,.chip.on,#badge) { background: var(--ac) !important; border-color: var(--ac) !important; color: #fff !important; }
+  html body :is(.btn.on,.tab.on,.chip.on,#badge) :is(b,small,span) { color: #fff !important; }
+  html body #info :is(.i-head,.i-stat,.warn,.i-tag,.i-top,.tox-banner), html body #hhelp .g { background: var(--soft) !important; border-color: var(--line) !important; }
+  html body :is(#search,select,input[type=number]) { background: var(--soft) !important; color: var(--ink) !important; border: 1px solid var(--line) !important; border-radius: 999px; }
+  html body input[type=range] { background: var(--ac) !important; }
+  html body #safeTrack { background: var(--line); } html body #safeFill { background: #16a34a !important; }
+  html body :is(.hov) { outline: 3px solid var(--ac) !important; }
+  html body .chip i.hz { background: var(--ac); }
+  #nav { display: flex; align-items: center; gap: 4px; padding: 6px 14px; position: relative; z-index: 50; }
+  #nav .brand { font-size: 18px; margin-inline-end: 22px; }
+  #nav button { background: none; border: 0; color: var(--ink); font-family: inherit; font-size: 14px; font-weight: 600; padding: 8px 14px; border-radius: 999px; cursor: pointer; }
+  #nav button:hover { background: var(--soft); }
+  #nav .cta { margin-inline-start: auto; background: #16a34a; color: #fff; }
+  #nav .dd { position: relative; }
+  #nav .dd > div { display: none; position: absolute; top: 112%; right: 0; min-width: 200px; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 6px; box-shadow: 0 18px 44px rgba(0,0,0,.14); }
+  #nav .dd.open > div { display: grid; animation: drop .2s ease; }
+  #setPanel { display: none; position: absolute; top: 66px; left: 14px; width: min(400px,92vw); max-height: 80vh; overflow: auto; z-index: 75; padding: 16px; }
+  #setPanel.show { display: block; animation: drop .25s ease; }
+  #setPanel h3 { font-size: 13px; margin: 14px 0 6px; opacity: .6; }
+  #setPanel .line { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+  #setPanel input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--ac); }
+  body #setPanel #gLab, body #setPanel #cntLab { display: flex !important; }
+  body.mobile #setPanel #safeBtn { display: inline-block !important; }
+  html body.no-hint.no-hint #hint, html body.no-log.no-log #log, html body.no-qty.no-qty #qty { display: none !important; }
+  .overlay { align-items: flex-start; padding-top: 40px; overflow: auto; }
+  body.mobile #nav { order: 0; margin-bottom: 6px; flex-wrap: wrap; }
+  html:has(body:not(.mobile)) { height: 100%; overflow: hidden; }
+  body:not(.mobile) { height: 100vh; max-width: none; padding: 10px 12px; display: grid; gap: 10px; grid-template-columns: minmax(0,1fr); grid-template-rows: auto minmax(0,1fr) auto; grid-template-areas: "nav" "stage" "dock"; }
+  body:not(.mobile) #nav { grid-area: nav; }
+  body:not(.mobile) #stage { grid-area: stage; min-height: 0; margin: 0; gap: 10px; }
+  body:not(.mobile) #stage #room { flex: 0 0 auto; max-width: none; border: 1px solid var(--line); border-radius: 24px; box-shadow: none; }
+  #side { display: contents; }
+  body:not(.mobile) #top { position: fixed; top: 86px; left: 50%; transform: translateX(-50%); width: max-content; max-width: 80vw; margin: 0; padding: 6px 12px; z-index: 30; border-radius: 999px; }
+  body:not(.mobile) #tools { position: fixed; left: 24px; top: 140px; width: 138px; display: flex; flex-direction: column; gap: 6px; padding: 8px; margin: 0; z-index: 25; max-height: calc(100vh - 300px); overflow: auto; }
+  body:not(.mobile) #tools .grp { display: flex; flex-direction: column; align-items: stretch; gap: 5px; }
+  body:not(.mobile) #tools .lab { display: none; }
+  body:not(.mobile) #tools .btn { font-size: 12.5px; padding: 6px; }
+  body:not(.mobile) #tools #safeBox { min-width: 0; }
+  body:not(.mobile) #dock { grid-area: dock; margin: 0; padding: 8px 12px; min-width: 0; }
+  body:not(.mobile) #tabs { flex-wrap: nowrap; overflow-x: auto; margin-bottom: 6px; }
+  body:not(.mobile) .tab { white-space: nowrap; flex-shrink: 0; }
+  body:not(.mobile) #search { width: 220px; flex-shrink: 0; }
+  body:not(.mobile) #chips { display: flex; overflow-x: auto; max-height: none; gap: 8px; padding: 4px 2px 6px; }
+  body:not(.mobile) #chips .chip { flex: 0 0 76px; height: 62px; border-radius: 16px; }
+  body:not(.mobile) #log { position: fixed; right: 80px; bottom: 156px; width: 300px; max-height: 90px; height: auto; margin: 0; z-index: 20; }
+  body:not(.mobile) :is(#expBar,#qty) { position: fixed; right: 80px; top: 140px; width: 280px; max-height: 40vh; overflow: auto; margin: 0; z-index: 22; }
+  body:not(.mobile) #hint { display: none; }
+  body.handon:not(.mobile) { grid-template-rows: auto minmax(0,1fr); grid-template-areas: "nav" "stage"; }
+  body.handon #log { display: none; }
+  body.handon * { animation: none !important; }
+  @keyframes drop { from { opacity: 0; translate: 0 -10px; } }
+  body:not(.mobile):not(.handon) #nav { animation: drop .5s ease; }
+  body:not(.mobile):not(.handon) #dock { animation: drop .6s ease reverse both; animation: up .6s ease; }
+  @keyframes up { from { opacity: 0; translate: 0 40px; } }
+
+/* ===== الهوية الموحّدة + تخطيط اللابتوب بدون تداخل ===== */
+@import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap');
+:root { --ink:#12202b; --line:#d8e1e5; --ac:#0b7285; --soft:#f1f5f6; }
+html body, html body button, html body input { font-family: Tajawal, Tahoma, sans-serif; }
+html body :is(.btn,.tab,.chip):hover { background:#dcf0f3 !important; }
+html body :is(.btn.on,.tab.on,.chip.on):hover { background:var(--ac) !important; }
+html body :is(#top,#tools,#dock,#log,#qty,#expBar) { box-shadow:0 2px 10px rgba(18,32,43,.07) !important; }
+@media (min-width:700px) {
+ html body:not(.mobile):not(.handon) { grid-template-columns:150px minmax(0,1fr) 270px; grid-template-rows:auto auto minmax(0,1fr) auto; grid-template-areas:"nav nav nav" "top top top" "tools stage side" "dock dock dock"; }
+ html body:not(.mobile):not(.handon) #top { grid-area:top; position:static; transform:none; width:auto; max-width:none; border-radius:14px; }
+ html body:not(.mobile):not(.handon) #tools { grid-area:tools; position:static; width:auto; max-height:none; min-height:0; overflow:auto; }
+ html body:not(.mobile):not(.handon) #side { grid-area:side; display:flex; flex-direction:column; gap:8px; min-height:0; overflow:auto; }
+ html body:not(.mobile):not(.handon) :is(#expBar,#qty,#log) { position:static; width:auto; flex:none; margin:0; max-height:none; }
+ html body:not(.mobile):not(.handon) #log { max-height:150px; }
+}
+@media (min-width:700px) and (max-width:1050px) {
+ html body:not(.mobile):not(.handon) { grid-template-columns:118px minmax(0,1fr) 210px; }
+}
+#hud { position:absolute; top:46px; left:10px; z-index:5; width:178px; padding:8px 10px; border-radius:12px; background:rgba(255,255,255,.92); border:1px solid var(--line); font-size:12px; pointer-events:none; direction:rtl; color:#12202b; }
+#hud .bar { height:7px; border-radius:4px; background:linear-gradient(90deg,#d9480f,#e9ecef 50%,#1c7ed6); position:relative; margin:4px 0 6px; }
+#hud .bar i { position:absolute; top:-3px; width:4px; height:13px; background:#12202b; border-radius:2px; transform:translateX(50%); }
+#hud .lv { font-weight:700; border-radius:6px; padding:2px 8px; color:#fff; display:inline-block; }
+#hud .row { display:flex; align-items:center; gap:5px; margin-top:4px; }
+html body:not(.mobile) #side #hud { position:static; width:auto; flex:none; pointer-events:auto; }
+html body.handon #hud { display:none; }
+body.mobile #hud { width:132px; font-size:10.5px; top:6px; left:6px; }
 </style>
 </head>
 <body>
-<div class="head"><div class="title">🧪 المختبر الواقعي</div></div>
+<div class="head"><div class="title">🧪 مختبر التفاعلات</div></div>
 <div id="top" class="panel">
   <button class="btn" id="pause">⏸ إيقاف</button>
   <button class="btn" id="safeBtn">📘 احتياطات السلامة</button>
@@ -997,7 +1086,7 @@ LAB_TEMPLATE = r'''
 const DOCK = __DOCK__;
 const INFO = __INFO__;
 const IS_MOBILE = matchMedia('(pointer: coarse)').matches || innerWidth < 700;
-const MS = IS_MOBILE ? 2.0 : 1.9;   // مقياس حجم العناصر (v20: أكبر)
+const MS = IS_MOBILE ? 2.0 : 2.4;   // مقياس حجم العناصر (v20: أكبر)
 if (IS_MOBILE) document.body.classList.add('mobile');
 const RULES = __RULES__;
 const COLOR = __COLORS__;
@@ -1058,6 +1147,7 @@ function addUnit(s, x, y) {
   }
   const n = Math.min(dropN, room);
   noteAdded(s, n);
+  spawnRing(x, y, '#14b8a6');
   if (n < dropN) logEl.insertAdjacentHTML('afterbegin', '<div style="color:#ffb74d">⚠ نزلت ' + n + ' بس، المختبر ما يكفي للباقي</div>');
   const kind = PHYS[s].kind;
   const sp = kind === 'box' ? 2 * BOX + 4 : Math.round(13 * MS);
@@ -1963,6 +2053,7 @@ function fitFrame() {                                    // للجوال وال�
   try {
     const fe = window.frameElement;
     if (!fe || window.parent === window) return;
+    if (!IS_MOBILE) { const vh = Math.max(560, window.parent.innerHeight - 75) + 'px'; if (fe.style.height !== vh) { fe.style.height = vh; dispatchEvent(new Event('resize')); } return; }
     const bb = document.body.getBoundingClientRect(), h = Math.ceil(bb.height + Math.max(0, bb.top)) + 16;
     if (h > 300 && Math.abs(fe.offsetHeight - h) > 3) { fe.style.height = h + 'px'; fe.setAttribute('height', h); }
   } catch (e) { /* نكمل بالارتفاع الافتراضي */ }
@@ -1988,7 +2079,7 @@ setInterval(fitFrame, 700);                               // احتياط: لو 
 if (window.ResizeObserver) { new ResizeObserver(fitRoom).observe($('top')); if ($('mbar')) new ResizeObserver(fitRoom).observe($('mbar')); new ResizeObserver(fitFrame).observe(document.body); }
 
 selectEl(current);
-logEl.innerHTML = '<div style="color:#7e8aab">اختر عنصر من القائمة السفلية، واضغط في أي مكان لإضافته تحت المؤشر. شريط الحرارة فوق: الموجب يسخّن ويشغّل التفاعلات اللي تحتاج حرارة، والسالب يبرّد ويبطّئ التفاعلات.</div>';
+logEl.innerHTML = '<div style="color:#7e8aab">اختر عنصر من القائمة، واضغط في أي مكان لإضافته تحت المؤشر. شريط الحرارة فوق: الموجب يسخّن ويشغّل التفاعلات اللي تحتاج حرارة، والسالب يبرّد ويبطّئ التفاعلات.</div>';
 
 // =====================================================================
 // ===== v19: مختبر واقعي: سلامة، تجارب، كميات، ملاحظات التفاعل، أطوار =====
@@ -2391,6 +2482,12 @@ function drawBenchReal() {
   for (let x = 0; x <= W; x += 40) { ctx.beginPath(); ctx.moveTo(x + .5, 0); ctx.lineTo(x + .5, FLOOR); ctx.stroke(); }
   for (let y = 0; y <= FLOOR; y += 40) { ctx.beginPath(); ctx.moveTo(0, y + .5); ctx.lineTo(W, y + .5); ctx.stroke(); }
   drawShelfDeco();
+  const tm = performance.now() / 1000;
+  ctx.fillStyle = 'rgba(94,80,200,.13)';
+  for (let i = 0; !HAND.on && i < 18; i++) {
+    const bx = (i * 137) % W + Math.sin(tm + i) * 12, by = FLOOR - ((tm * (12 + i % 5 * 6) + i * 71) % FLOOR);
+    ctx.beginPath(); ctx.arc(bx, by, 3 + i % 4 * 2, 0, 6.283); ctx.fill();
+  }
   const tb = ctx.createLinearGradient(0, FLOOR, 0, H);
   tb.addColorStop(0, '#606b78'); tb.addColorStop(0.3, '#2e353d'); tb.addColorStop(1, '#1a1f25');
   ctx.fillStyle = tb; ctx.fillRect(0, FLOOR, W, FLOOR_H);
@@ -2707,32 +2804,6 @@ const EXPS = [
    quiz: [
      {q: 'ما لون راسب PbI2؟', o: ['أبيض', 'أزرق', 'أصفر ذهبي', 'أسود'], a: 2, why: 'يوديد الرصاص II أصفر ذهبي'},
      {q: 'هذا التفاعل من نوع:', o: ['ترسيب (إحلال مزدوج)', 'احتراق', 'تحلل', 'اتحاد مباشر'], a: 0, why: 'تبادل أيونات ينتج مادة قليلة الذوبان'},
-     {q: 'ليش لازم نلبس قفازات هنا؟', o: ['لأن الرصاص ومركباته سامة', 'لأن الراسب ساخن', 'لأن الماء بارد', 'ما فيه سبب'], a: 0, why: 'مركبات الرصاص سامة وتتراكم في الجسم'},
-   ]},
-  {id: 'co2', icon: '🫧', lvl: 'سهل', title: 'غاز CO2 من الحجر الجيري', need: ['goggles', 'gloves'],
-   goal: 'تنتج غاز ثاني أكسيد الكربون من تفاعل كربونات الكالسيوم مع الحمض.',
-   steps: [
-     {t: 'أضف وحدة CaCO3', ok: () => A('CaCO3') >= 1},
-     {t: 'أضف وحدتين HCl', ok: () => A('HCl') >= 2},
-     {t: 'اجمعهم ولاحظ الفقاعات', ok: () => RX('Limestone + acid')},
-   ],
-   quiz: [
-     {q: 'ما الغاز المتصاعد؟', o: ['H2', 'CO2', 'O2', 'Cl2'], a: 1, why: 'CaCO3 + 2HCl → CaCl2 + H2O + CO2'},
-     {q: 'كيف نكشف عن CO2؟', o: ['بعود ثقاب مشتعل يزداد توهجه', 'بماء الجير الذي يتعكر', 'بورقة عباد الشمس الحمراء', 'بالمغناطيس'], a: 1, why: 'CO2 يعكّر ماء الجير'},
-     {q: 'أين يوجد CaCO3 في الطبيعة؟', o: ['الرمل', 'الصخر الجيري والرخام', 'الملح', 'النفط'], a: 1, why: 'الحجر الجيري والرخام وقشر البيض'},
-   ]},
-  {id: 'mg', icon: '✨', lvl: 'متوسط', title: 'احتراق المغنيسيوم', need: ['goggles'],
-   goal: 'تحرق المغنيسيوم في الأكسجين وتلاحظ الوميض الساطع وناتج أكسيد المغنيسيوم.',
-   steps: [
-     {t: 'أضف وحدتين Mg', ok: () => A('Mg') >= 2},
-     {t: 'أضف وحدة O2', ok: () => A('O2') >= 1},
-     {t: 'سخّن: ارفع الحرارة إلى 100°م أو أكثر، أو أضف مصدر نار FIRE', ok: () => Tc >= 100 || A('FIRE') >= 1},
-     {t: 'اجمعهم وراقب الاحتراق', ok: () => RX('Magnesium burning') || RX('Magnesium burning (atoms)')},
-   ],
-   quiz: [
-     {q: 'ما ناتج الاحتراق؟', o: ['MgO', 'MgO2', 'Mg2O', 'MgH2'], a: 0, why: '2Mg + O2 → 2MgO'},
-     {q: 'ليش نلبس النظارات؟', o: ['للوميض الساطع الضار بالعين', 'لأن الغاز لونه أحمر', 'لأن الماء يتناثر', 'لا حاجة لها'], a: 0, why: 'ضوء احتراق المغنيسيوم شديد'},
-     {q: 'هذا التفاعل:', o: ['ماص للحرارة', 'طارد للحرارة', 'لا يتغير فيه شي', 'تعادل'], a: 1, why: 'يطلق حرارة وضوء'},
    ]},
   {id: 'phase', icon: '🌡', lvl: 'سهل', title: 'حالات الماء', need: [],
    goal: 'تحوّل الماء من سائل إلى بخار ثم إلى ثلج بتغيير درجة الحرارة الحقيقية.',
@@ -3004,7 +3075,7 @@ function uiTick(now, dt) {
     const f = $('safeFill'); f.style.width = s + '%'; f.style.background = s > 60 ? '#3ad07a' : s > 30 ? '#f2b134' : '#e04b3a';
   }
   qAcc += dt;
-  if (qAcc > 0.5) { qAcc = 0; if (!(IS_MOBILE && document.body.classList.contains('handon'))) qtyRender(); expTick(now); }
+  if (qAcc > 0.5) { qAcc = 0; if (!(IS_MOBILE && document.body.classList.contains('handon'))) qtyRender(); expTick(now); hudTick(); }
 }
 setTc(25);
 syncPpe();
@@ -3059,6 +3130,7 @@ function helpHTML() {
   return HELP_GROUPS.map(([t, rows]) => '<div class="hg"><div class="hg-t">' + t + '</div><div class="hg-b">' +
     rows.map(([i, x]) => '<div class="g"><i>' + i + '</i><span>' + x + '</span></div>').join('') + '</div></div>').join('');
 }
+var CAM = {reach: '0.70', smooth: '1.4', pinch: '0', bones: true, gest: true};
 const c01 = v => Math.max(0, Math.min(1, v));
 // فلتر One-Euro: ثابت لما اليد بطيئة، وسريع الاستجابة لما تتحرك بسرعة
 function oeStep(f, x, t) {
@@ -3066,7 +3138,7 @@ function oeStep(f, x, t) {
   const dt = Math.max(1e-3, t - f.t); f.t = t;
   const al = cut => 1 / (1 + 1 / (6.283 * cut) / dt);
   f.dx += al(1.0) * ((x - f.x) / dt - f.dx);
-  f.x += al(1.4 + 7 * Math.abs(f.dx)) * (x - f.x);
+  f.x += al(+CAM.smooth + 7 * Math.abs(f.dx)) * (x - f.x);
   return f.x;
 }
 (function () {
@@ -3305,7 +3377,7 @@ function handRegion() {
 }
 function handMap(mx, my) {
   const R = handRegion();
-  return {x: R.left + c01((mx - 0.15) / 0.70) * (R.right - R.left), y: R.top + c01((my - 0.20) / 0.60) * (R.bottom - R.top)};
+  return {x: R.left + c01((mx - 0.5) / +CAM.reach + 0.5) * (R.right - R.left), y: R.top + c01((my - 0.5) / (+CAM.reach - 0.10) + 0.5) * (R.bottom - R.top)};
 }
 function handPoint(lm) {
   const mx = 1 - (lm[4].x + lm[8].x) / 2, my = (lm[4].y + lm[8].y) / 2, m = handMap(mx, my);   // مرآة
@@ -3363,11 +3435,6 @@ function handDrop(H, vel) {
       else { p.vx *= 0.3; p.vy *= 0.3; }
     }
   }
-  H.held = null;
-}
-function handDrop(H) {
-  const p = H.held;
-  if (p) { p.hd = false; if (!p.dead) { p.vx *= 0.3; p.vy *= 0.3; } }
   H.held = null;
 }
 function handSlider(H) {
@@ -3467,8 +3534,8 @@ function handPinchEnd(H, tEnd) {
       else { const k = Math.max(THROW_GAIN, THROW_MIN / sp), sp2 = Math.min(MAX_V * 0.9, sp * k); vel = {x: vel.x / sp * sp2, y: vel.y / sp * sp2}; }
     }
   }
-  if (p) HAND.note = {msg: vel ? '🚀 رمي ' + Math.round(Math.hypot(vel.x, vel.y)) : '⬇ نزل (حركة بطيئة)', until: performance.now() + 1600};
-  handDrop(H, vel);
+  if (p) HAND.note = {msg: vel && CAM.throw ? '🚀 رمي ' + Math.round(Math.hypot(vel.x, vel.y)) : '⬇ نزل (حركة بطيئة)', until: performance.now() + 1600};
+  handDrop(H, CAM.throw ? vel : null);
 }
 function handLost(H) {
   if (H.pinch) handPinchEnd(H, H.seen); H.dh = []; H.g = null;
@@ -3491,7 +3558,10 @@ function handStep(H, q) {
   // سرعة فتح الأصابع (وحدة/ثانية) خلال آخر ~90 مللي ثانية: تفك بسرعة بدون ما تنتظر العتبة الكاملة
   const old = H.dh.find(h => now - h.t <= 90), open = old && now - old.t > 20 ? (d - old.d) / ((now - old.t) / 1000) : 0;
   const fastOpen = H.pinch && d > 0.48 && open > 1.6;
-  if (!H.pinch && !H.g && (d < 0.45 || (d < 0.56 && open < -1.6))) handPinchStart(H); else if (H.pinch && (d > 0.62 || fastOpen)) handPinchEnd(H);
+  const k = +CAM.pinch, opening = H.pinch && (d > 0.62 + k || fastOpen);
+  H.openT = opening ? (H.openT || now) : 0;
+  if (!H.pinch && !H.g && (d < 0.45 + k || (d < 0.56 + k && open < -1.6))) handPinchStart(H);
+  else if (opening && (fastOpen || now - H.openT > 70)) handPinchEnd(H);
   if (H.pinch) handPinchMove(H);
   handGesture(H, lm, ar, now);
 }
@@ -3540,7 +3610,7 @@ function classifyHand(lm, ar) {
 }
 // القرار بالتصويت على آخر 0.3 ثانية: ما يتأثر بفريم خايس، ويستجيب بسرعة، ويثبت لما تتأكد منه
 function handGesture(H, lm, ar, now) {
-  if (H.pinch || H.held) { H.g = null; H.gv = []; H.gShow = null; H.fs = null; return; }
+  if (!CAM.gest || H.pinch || H.held) { H.g = null; H.gv = []; H.gShow = null; H.fs = null; return; }
   const c = classifyHand(lm, ar); H.fs = c.fs;
   if (now < (H.gQuiet || 0)) { H.g = null; H.gv = []; H.gShow = null; H.gP = 0; return; }   // بعد فك القرصة: فتح الأصابع يشبه 🔫/🤟، لا تحسبه
   if (H.d < 0.5) c.g = null;                                          // الإبهام والسبابة قريبين = قرصة، مو إيماءة
@@ -3599,7 +3669,7 @@ function handGesture(H, lm, ar, now) {
 }
 function handsUpdate(list) {
   const now = performance.now(), pts = list.map(handPoint), used = pts.map(() => false), asg = [null, null];
-  const live = H => H.has && now - H.seen <= (H.pinch ? 220 : 400);
+  const live = H => H.has && now - H.seen <= (H.pinch ? 380 : 400);
   [0, 1].sort((a, b) => (HANDS[b].pinch - HANDS[a].pinch)).forEach(i => {        // اليد الماسكة أولاً: تاخذ أقرب قراءة
     const H = HANDS[i]; if (!live(H)) return;
     let bj = -1, bd = 1e9;
@@ -3661,8 +3731,8 @@ function handDraw() {
     const lm = H.lm, mx = (lm[4].x + lm[8].x) / 2, my = (lm[4].y + lm[8].y) / 2, K = IS_MOBILE ? 380 : 560;
     const P = l => [HX - (l.x - mx) * K, HY + (l.y - my) * K], tip = H.pinch ? H.colOn : H.col;
     g.lineCap = 'round'; g.lineWidth = 5; g.strokeStyle = 'rgba(255,255,255,.75)';
-    for (const [a, b] of HAND_LINES) { const A = P(lm[a]), B = P(lm[b]); g.beginPath(); g.moveTo(A[0], A[1]); g.lineTo(B[0], B[1]); g.stroke(); }
-    lm.forEach((l, i) => {
+    if (CAM.bones) for (const [a, b] of HAND_LINES) { const A = P(lm[a]), B = P(lm[b]); g.beginPath(); g.moveTo(A[0], A[1]); g.lineTo(B[0], B[1]); g.stroke(); }
+    if (CAM.bones) lm.forEach((l, i) => {
       const p = P(l); g.beginPath(); g.arc(p[0], p[1], [4, 8, 12, 16, 20].includes(i) ? 7 : 4.5, 0, 6.283);
       g.fillStyle = (i === 4 || i === 8) ? tip : '#7fb0ff'; g.fill();
     });
@@ -3717,6 +3787,124 @@ function handLoop() {
 requestAnimationFrame(handLoop);
 try { if (localStorage.getItem('labMode') === 'cam') setTimeout(() => setMode('cam'), 300); } catch (e) { /* ما فيه تخزين */ }
 
+
+// ================= لوحة الإعدادات =================
+(function () {
+  const DEF = {hint: false, log: true, qty: false, info: false, tox: true, safe: true, size: '960', reach: '0.70', smooth: '1.4', pinch: '0', bones: true, gest: true, throw: false};
+  let S = Object.assign({}, DEF);
+  try { Object.assign(S, JSON.parse(localStorage.getItem('labSettings') || '{}')); } catch (e) { /* بدون تخزين */ }
+  const save = () => { try { localStorage.setItem('labSettings', JSON.stringify(S)); } catch (e) { /* بدون تخزين */ } };
+  const P = document.createElement('div'); P.id = 'setPanel'; P.className = 'panel';
+  const chk = (k, t) => `<label class="line">${t}<input type="checkbox" data-k="${k}"></label>`;
+  P.innerHTML = '<div class="line"><b>⚙️ الإعدادات</b><button class="btn" id="setX">✕</button></div>' +
+    '<h3>التحكم</h3><div class="line" id="sCtl"></div>' +
+    '<h3>المختبر</h3><div class="line" id="sLab"></div>' +
+    '<h3>الكاميرا</h3>' +
+    '<label class="line">حساسية الحركة<select data-s="reach"><option value="0.85">هادئة</option><option value="0.70">متوسطة</option><option value="0.52">سريعة</option></select></label>' +
+    '<label class="line">ثبات المؤشر<select data-s="smooth"><option value="2.4">أقل (أسرع)</option><option value="1.4">متوسط</option><option value="0.7">ثابت جداً</option></select></label>' +
+    '<label class="line">القرصة<select data-s="pinch"><option value="-0.07">لازم تضم أكثر</option><option value="0">عادية</option><option value="0.08">سهلة</option></select></label>' +
+    chk('bones', 'رسم هيكل اليد') + chk('throw', 'رمي العنصر عند فك القرصة') + chk('gest', 'إيماءات اليد (✌️ 🔫 وغيرها)') +
+    '<h3>العرض والتنبيهات</h3>' + chk('hint', 'شرح الاستخدام') + chk('log', 'سجل التفاعلات') + chk('qty', 'جدول الكميات') +
+    chk('info', 'معلومات المادة عند أول إضافة') + chk('tox', 'نافذة تحذير المواد السامة') + chk('safe', 'تنبيه السلامة عند الفتح') +
+    '<h3>إضافات</h3><div class="line" id="sMore"><button class="btn" id="sDes">🛠 صمّم مادة أو تفاعل</button></div>' +
+    '<div class="line"><button class="btn" id="sReset">↺ رجّع الإعدادات الأصلية</button></div>';
+  document.body.appendChild(P);
+  $('sCtl').appendChild($('modeSw'));
+  $('sLab').append($('cntLab'), $('gLab'), $('bMode'));
+  $('sMore').appendChild($('safeBtn'));
+  const open = document.createElement('button'); open.className = 'btn'; open.textContent = '⚙️ الإعدادات';
+  open.onclick = () => P.classList.toggle('show');
+  $('top').append(open);
+  $('top').insertBefore($('bExp'), $('clear').nextSibling);
+  $('setX').onclick = () => P.classList.remove('show');
+  $('sDes').onclick = () => { P.classList.remove('show'); openDesigner(); };
+  $('safeBtn').addEventListener('click', () => P.classList.remove('show'));
+  $('hHelp').addEventListener('click', () => P.classList.remove('show'));
+  const info0 = maybeInfo, tox0 = toxAlert;
+  maybeInfo = s => { if (S.info) info0(s); };
+  toxAlert = s => { if (S.tox) tox0(s); };
+  function apply() {
+    for (const k of ['hint', 'log', 'qty']) document.body.classList.toggle('no-' + k, !S[k]);
+    P.querySelectorAll('[data-k]').forEach(c => { c.checked = !!S[c.dataset.k]; });
+    P.querySelectorAll('[data-s]').forEach(c => { c.value = S[c.dataset.s]; });
+    CAM = S;
+    size();
+  }
+  function size() {
+    if (IS_MOBILE) return;
+    const st = $('stage'), w = st.clientWidth - (HAND.on || HAND.starting ? 215 : 0), h = st.clientHeight;
+    if (w < 100 || h < 100) return;
+    $('room').style.width = w + 'px'; $('room').style.height = h + 'px';
+    const nw = Math.round(H * w / h);
+    if (nw !== W) { W = nw; cv.width = liqCv.width = W; }
+  }
+  if (!IS_MOBILE) {
+    const sd = document.createElement('div'); sd.id = 'side'; document.body.appendChild(sd);
+    sd.append($('expBar'), $('log'), $('qty'));
+  }
+  addEventListener('resize', size);
+  new MutationObserver(() => setTimeout(size, 120)).observe(document.body, {attributes: true, attributeFilter: ['class']});
+  P.addEventListener('change', e => {
+    const k = e.target.dataset.k;
+    if (e.target.dataset.s) S[e.target.dataset.s] = e.target.value; else if (k) S[k] = e.target.checked; else if (e.target.id === 'sSize') S.size = e.target.value; else return;
+    save(); apply();
+  });
+  $('sReset').onclick = () => { S = Object.assign({}, DEF); save(); apply(); };
+  apply();
+  if (!S.safe) $('safe').classList.add('hidden');
+})();
+
+// ================= شريط القوائم =================
+(function () {
+  const nav = document.createElement('nav'); nav.id = 'nav';
+  nav.innerHTML = '<b class="brand">🧪 مختبر التفاعلات</b>' +
+    '<button data-a="exp">التجارب</button>' +
+    '<div class="dd"><button>المختبر ▾</button><div><button data-a="des">مادة أو تفاعل جديد</button><button data-a="clr">امسح الكل</button></div></div>' +
+    '<div class="dd"><button>المساعدة ▾</button><div><button data-a="safe">احتياطات السلامة</button><button data-a="hand">اختصارات اليد</button></div></div>' +
+    '<button data-a="set">الإعدادات</button><button data-a="call">الدعم الفني</button>';
+  document.body.prepend(nav);
+  for (const id of ['chips', 'tabs']) $(id).addEventListener('wheel', e => { if (!IS_MOBILE && Math.abs(e.deltaY) > Math.abs(e.deltaX)) { e.preventDefault(); $(id).scrollLeft -= e.deltaY; } }, {passive: false});
+  $('bExp').style.display = 'none';
+  [...$('top').querySelectorAll('button')].filter(b => b.textContent.includes('الإعدادات')).forEach(b => b.style.display = 'none');
+  const contact = () => openModal('<div class="s-title">💬 الدعم الفني</div><div class="s-text">إذا واجهتك أي مشكلة راسلنا واتساب على الرقم:<br><b dir="ltr" style="font-size:28px">0577691959</b></div>' +
+    '<a class="btn on" href="https://wa.me/966577691959" target="_blank" rel="noopener">راسلنا على واتساب</a> <button class="btn" onclick="closeModal()">إغلاق</button>');
+  const act = {exp: openExpPicker, des: () => openDesigner(), clr: () => $('clear').click(), safe: () => $('safe').classList.remove('hidden'),
+    hand: showHandHelp, call: contact, set: () => $('setPanel').classList.toggle('show')};
+  nav.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const dd = b.parentNode.classList.contains('dd') ? b.parentNode : null;
+    nav.querySelectorAll('.dd').forEach(d => { if (d !== dd) d.classList.remove('open'); });
+    if (dd) { dd.classList.toggle('open'); return; }
+    nav.querySelectorAll('.dd').forEach(d => d.classList.remove('open'));
+    if (act[b.dataset.a]) act[b.dataset.a]();
+  });
+  dispatchEvent(new Event('resize'));
+})();
+
+// ---------- لوحة الحرارة والخطورة والغازات والرواسب (تتحدث مرتين بالثانية فقط) ----------
+const hud = document.createElement('div'); hud.id = 'hud'; if ($('side')) $('side').prepend(hud); else $('room').appendChild(hud);
+let hudLast = '';
+const ICON_GAS = '<svg width="18" height="12" viewBox="0 0 18 12"><g fill="#74a9c9"><circle cx="5" cy="7" r="4"/><circle cx="10" cy="5" r="5"/><circle cx="14" cy="8" r="3.5"/></g></svg>';
+const ICON_PPT = '<svg width="18" height="12" viewBox="0 0 18 12"><path d="M1 11Q9 3 17 11Z" fill="#c9a227"/><circle cx="6" cy="3" r="1.3" fill="#c9a227"/><circle cx="12" cy="2" r="1.3" fill="#c9a227"/></svg>';
+function hudTick() {
+  const esc = t => String(t).replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';');
+  const ppt = new Set(RULES.filter(r => /precipitate/i.test(r.name)).map(r => r.prods[0][0]));
+  const gas = {}, solid = {}; let haz = 0, flam = false;
+  for (const p of parts) {
+    if (p.dead || p.kind === 'fire') continue;
+    if (p.kind === 'gas') gas[p.s] = (gas[p.s] || 0) + 1;
+    if (ppt.has(p.s)) solid[p.s] = (solid[p.s] || 0) + 1;
+    if (SETS.tox.has(p.s) || SETS.cor.has(p.s) || SETS.fla.has(p.s)) haz++;
+    if (SETS.fla.has(p.s)) flam = true;
+  }
+  const lv = safety < 30 || (flam && temp >= HOT_T) ? ['خطر', '#c92a2a'] : haz || temp >= HOT_T || safety < 60 ? ['انتبه', '#b35c00'] : ['آمن', '#2b8a3e'];
+  const list = (o, icon, label) => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, 3)
+    .map(([k, n]) => '<div class="row">' + icon + label + ' <b dir="ltr">' + esc(k) + '</b> × ' + n + '</div>').join('');
+  const h = '🌡 <b dir="ltr">' + Math.round(Tc) + '°C</b> <span class="lv" style="background:' + lv[1] + '">' + lv[0] + '</span>' +
+    '<div class="bar"><i style="right:' + Math.max(0, Math.min(100, (1 - temp) * 50)) + '%"></i></div>' +
+    'مواد خطرة: ' + haz + list(gas, ICON_GAS, 'غاز') + list(solid, ICON_PPT, 'راسب');
+  if (h !== hudLast) hud.innerHTML = hudLast = h;
+}
 
 // ---------- الحلقة ----------
 let last = performance.now();
@@ -3779,6 +3967,79 @@ def bubbles(items):
 def show_bubbles(items):
     st.markdown('<div class="beaker">' + bubbles(items) + '</div>', unsafe_allow_html=True)
 
+# ---------- مخطط التفاعل: الكتلة والنوع وتمثيل الجزيئات ----------
+def atoms_of(f):
+    """يعدّ ذرات كل عنصر في الصيغة، مع دعم الأقواس وعلامة الطور"""
+    stack = [{}]
+    for el, n, op, cl, m in re.findall(r"([A-Z][a-z]?)(\d*)|(\()|(\))(\d*)", re.sub(r"\((s|g|l)\)$", "", f)):
+        if el:
+            stack[-1][el] = stack[-1].get(el, 0) + int(n or 1)
+        elif op:
+            stack.append({})
+        else:
+            for k, v in stack.pop().items():
+                stack[-1][k] = stack[-1].get(k, 0) + v * int(m or 1)
+    return stack[0]
+
+def reaction_type(r):
+    name, a, _, b, _, prods = r
+    out = [p for p, _ in prods]
+    one = lambda f: len(atoms_of(f)) == 1
+    low = name.lower()
+    if "precipit" in low:
+        return "ترسيب"
+    if "combustion" in low or "burn" in low or ("O2" in (a, b) and "CO2" in out and "H2O" in out):
+        return "احتراق"
+    if len(out) == 1:
+        return "اتحاد (تكوين مركّب واحد)"
+    if "H2O" in out and any("OH" in x for x in (a, b)) and {a, b} & {"HCl", "HBr", "HI", "HF", "H2SO4", "HNO3", "CH3COOH"}:
+        return "تعادل حمض وقاعدة"
+    if one(a) != one(b) and any(one(p) for p in out):
+        return "إحلال أحادي"
+    if not one(a) and not one(b) and len(out) == 2:
+        return "تبادل مزدوج أو تفاعل مركّبين"
+    return "تفاعل آخر"
+
+def reaction_diagram(r, before, after):
+    mass = lambda f: sum(ATOMIC_MASS.get(e, 0) * n for e, n in atoms_of(f).items())
+    def mol(f):
+        els = [e for e, n in atoms_of(f).items() for _ in range(n)]
+        dots = "".join(
+            f'<circle cx="{9 + (i % 4) * 13}" cy="{9 + (i // 4) * 13}" r="8" fill="{COLOR.get(e, "#bbb")}" stroke="#456"><title>{e}</title></circle>'
+            for i, e in enumerate(els))
+        w, h = 5 + 13 * min(4, len(els)), 5 + 13 * ((len(els) + 3) // 4)
+        return f'<figure><svg width="{w}" height="{h}">{dots}</svg><figcaption dir="ltr">{f}</figcaption></figure>'
+    def side(items):
+        total = sum(mass(f) * n for f, n in items)
+        seg = "".join(
+            f'<i style="flex:{mass(f) * n};background:{COLOR[f]}" title="{f} × {n}: {mass(f) * n:.2f} g/mol"></i>'
+            for f, n in items if n)
+        return total, seg, "".join(mol(f) * n for f, n in items)
+    m1, s1, g1 = side(before)
+    m2, s2, g2 = side(after)
+    count = {}
+    for f, n in before:
+        for e, k in atoms_of(f).items():
+            count[e] = count.get(e, 0) + k * n
+    chips = "".join(f'<span><b style="background:{COLOR.get(e, "#bbb")}"></b><bdi>{e}</bdi>: {n}</span>' for e, n in count.items() if n)
+    return f"""<div dir="rtl" class="w">
+<style>body{{margin:0;font-family:Tahoma,sans-serif;color:#12202b}}.w{{border:1px solid #d8e1e5;border-radius:14px;padding:14px}}
+.t{{display:inline-block;background:#0b7285;color:#fff;border-radius:8px;padding:4px 12px;font-weight:700}}
+.row{{display:flex;gap:10px;align-items:center;margin:10px 0}}.row>b{{width:52px}}.bar{{flex:1;display:flex;height:20px;direction:ltr;border-radius:6px;overflow:hidden;background:#eef2f4}}
+.bar i{{border-left:1px solid #fff}}.row small{{width:110px}}
+.box{{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;min-height:150px;background:#f1f5f6;border-radius:12px;padding:10px;direction:ltr;transition:opacity .2s}}
+figure{{margin:0;text-align:center;font-size:11px}}.chips span{{margin-left:12px;font-size:13px;white-space:nowrap}}.chips b{{display:inline-block;width:10px;height:10px;border-radius:50%;margin-left:4px}}
+input{{width:100%;accent-color:#0b7285;direction:rtl}}</style>
+<span class="t">{reaction_type(r)}</span> <small>تصنيف تقريبي</small>
+<div class="row"><b>قبل</b><div class="bar">{s1}</div><small>{m1:.2f} g/mol</small></div>
+<div class="row"><b>بعد</b><div class="bar">{s2}</div><small>{m2:.2f} g/mol</small></div>
+<div>اسحب لترى إعادة ترتيب الذرات: <b id="l">قبل التفاعل</b><input type="range" min="0" max="100" value="0" aria-label="تقدم التفاعل"></div>
+<div class="box" id="a">{g1}</div><div class="box" id="z" hidden>{g2}</div>
+<p class="chips">الذرات محفوظة: {chips}</p></div>
+<script>const q=i=>document.getElementById(i);document.querySelector('input').oninput=e=>{{const v=+e.target.value,late=v>50;
+q('a').hidden=late;q('z').hidden=!late;(late?q('z'):q('a')).style.opacity=Math.max(.15,Math.abs(v-50)/50);
+q('l').textContent=late?'بعد التفاعل':'قبل التفاعل';}};</script>"""
+
 # ---------- الواجهة ----------
 st.markdown("""
 <style>
@@ -3796,26 +4057,26 @@ st.markdown("""
 .mol.gas { background: rgba(255,255,255,.04); border: 2px dashed; opacity: .85; }
 .mol.liq { border-radius: 40% 40% 50% 50% / 45% 45% 55% 55%; }
 .empty { color: #7e8aab; }
-.stTabs [data-baseweb="tab-list"] { gap: 10px; }
-.stTabs [data-baseweb="tab"] { font-size: 16px; font-weight: 700; }
+.block-container { direction: rtl; padding: .4rem .8rem 0 !important; max-width: 100% !important; }
+header[data-testid="stHeader"] { display: none; }
+.stApp { background: #fff; }
+.stApp h1, .stApp h2, .stApp h3, .stApp p, .stApp label, .stApp li, .stApp summary { color: #111318; }
+.stTabs [aria-selected="true"] p { color: #0b7285 !important; }
+.stTabs [data-baseweb="tab-highlight"] { background: #0b7285; }
 </style>
 """, unsafe_allow_html=True)
 
-st.title("🧪 مختبر التفاعلات الكيميائية")
 tab1, tab2 = st.tabs(["🧫 المختبر التفاعلي", "📚 استكشف التفاعلات"])
 
 # ===== التبويب الأول: مختبر تفاعلي =====
 with tab1:
-    st.caption("اختر طريقة التحكم من أول شريط داخل المختبر: 🖱️ ماوس / لمس، أو 🖐️ كاميرا (يد أو يدين). "
-               "اضغط أو اقرص في أي مكان لإضافة العنصر. الماء يسيل ويتجمع، والمكعبات تقع وتصطدم، "
-               "والحرارة من الشريط تسخّن أو تبرّد المواد. اسحب مادة فوق أخرى لدمجهما.")
     try:
         _ua = st.context.headers.get("User-Agent", "")
     except Exception:
         _ua = ""
     _is_phone = any(k in _ua for k in ["Mobi", "Android", "iPhone", "iPad"])
     # الارتفاع هنا احتياطي بس: الصفحة داخل المختبر تضبط ارتفاع الإطار حسب محتواها، ولو ما قدرت يصير فيه تمرير داخلي بدل ما ينقص شي
-    components.html(LAB_HTML, height=1500 if _is_phone else 1700, scrolling=True)
+    components.html(LAB_HTML, height=1500 if _is_phone else 640, scrolling=True)
 
 # ===== التبويب الثاني: استكشاف التفاعلات =====
 with tab2:
@@ -3846,6 +4107,10 @@ with tab2:
     with e2:
         show_bubbles(after)
 
+    st.markdown("### مخطط التفاعل")
+    if a_count or b_count:
+        components.html(reaction_diagram(r, [(a, a_count), (b, b_count)], after), height=560, scrolling=True)
+
     st.markdown("### خطوات الحساب")
     st.write(f"- عدد مرات التفاعل = أقل قيمة بين "
              f"({a_count} ÷ {ca}) و ({b_count} ÷ {cb}) = **{times}**")
@@ -3858,3 +4123,5 @@ with tab2:
             {"الفئة": c, "التفاعل": rr[0], "المعادلة": equation(rr)}
             for c, rs in CATEGORIES.items() for rr in rs
         ])
+
+    st.info("الدعم الفني (واتساب): 0577691959")
