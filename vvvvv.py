@@ -731,23 +731,42 @@ def add(sym, n, ppe):
         ss.safety = max(0, ss.safety - 15)
         ss.log.insert(0, f"⚠️ أضفت {INFO[sym]['ar']} بدون وقاية كاملة")
 
-def react(temp):
-    done = False
+def can_react(r):
+    a, b = r["A"], r["B"]
+    if a == b:
+        return ss.beaker.get(a, 0) >= r["ca"] + r["cb"]
+    return ss.beaker.get(a, 0) >= r["ca"] and ss.beaker.get(b, 0) >= r["cb"]
+
+def react(temp, quiet=False):
+    """تفاعل واحد في كل مرة: تفاعل التجربة المختارة أولاً، ثم الأقرب لنسب الدورق"""
+    ready = [r for r in RULE_LIST if can_react(r) and (not r["burn"] or temp >= HOT_C)]
+    if not ready:
+        if not quiet:
+            ss.log.insert(0, "لا يوجد تفاعل جاهز، انظر التلميحات تحت الدورق")
+        return
+    def score(r):
+        exact = ss.beaker[r["A"]] * r["cb"] == ss.beaker[r["B"]] * r["ca"]
+        return (r["name"] == ss.get("prefer"), exact, r["ca"] + r["cb"])
+    r = max(ready, key=score)
+    a, b, ca, cb = r["A"], r["B"], r["ca"], r["cb"]
+    times = ss.beaker[a] // (ca + cb) if a == b else min(ss.beaker[a] // ca, ss.beaker[b] // cb)
+    ss.beaker[a] -= ca * times
+    ss.beaker[b] -= cb * times
+    for p, n in r["prods"]:
+        ss.beaker[p] = ss.beaker.get(p, 0) + n * times
+    ss.beaker = {k: v for k, v in ss.beaker.items() if v > 0}
+    ss.prefer = None
+    ss.log.insert(0, f"✅ {r['name']} × {times}")
+
+def hints(temp):
+    out = []
     for r in RULE_LIST:
-        a, b, ca, cb = r["A"], r["B"], r["ca"], r["cb"]
-        have_a, have_b = ss.beaker.get(a, 0), ss.beaker.get(b, 0)
-        times = have_a // (ca + cb) if a == b else min(have_a // ca, have_b // cb)
-        if not times or (r["burn"] and temp < HOT_C):
-            continue
-        for s, n in [(a, ca), (b, cb)]:
-            ss.beaker[s] -= n * times
-        for s, n in r["prods"]:
-            ss.beaker[s] = ss.beaker.get(s, 0) + n * times
-        ss.log.insert(0, f"✅ {r['name']} × {times}")
-        done = True
-    ss.beaker = {s: n for s, n in ss.beaker.items() if n > 0}
-    if not done:
-        ss.log.insert(0, "لا يوجد تفاعل جاهز: تحقّق من الكميات أو ارفع الحرارة")
+        a, b = r["A"], r["B"]
+        if a in ss.beaker or b in ss.beaker:
+            need = f"{r['ca']} {a} + {r['cb']} {b}"
+            heat = f"، وحرارة {HOT_C} أو أكثر" if r["burn"] and temp < HOT_C else ""
+            out.append((not (a in ss.beaker and b in ss.beaker), f"{r['name']}: يحتاج {need}{heat}"))
+    return [t for _, t in sorted(out)][:5]
 
 def phase(s, t):
     if s in REAL_DATA["mpbp"]:
@@ -791,6 +810,7 @@ def load_experiment(r):
     _, a, ca, b, cb, _ = r
     ss.beaker = {a: ca}
     ss.beaker[b] = ss.beaker.get(b, 0) + cb
+    ss.prefer = r[0]
     ss.log.insert(0, f"🎯 جُهّزت تجربة: {r[0]}")
 
 st.title("🧪 مختبر التفاعلات")
@@ -822,9 +842,13 @@ with lab:
                 if r_ == row and cols[c - 1].button(s, key=f"el_{s}", help=INFO[s]["ar"]):
                     add(s, qty, ppe)
     with main:
-        if st.button("⚗️ فاعل المواد"):
-            react(temp)
+        auto = st.toggle("تفاعل تلقائي", value=True)
+        pressed = st.button("⚗️ فاعل المواد")
+        if pressed or auto:
+            react(temp, quiet=not pressed)
         st.image(beaker_image(temp))
+        for tip in hints(temp):
+            st.caption("💡 " + tip)
     with info:
         st.progress(ss.safety / 100, text=f"السلامة {ss.safety}%")
         if temp >= HOT_C and any(s in REAL_DATA["fla"] for s in ss.beaker):
