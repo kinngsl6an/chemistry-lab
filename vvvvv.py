@@ -1,3 +1,4 @@
+from PIL import Image, ImageDraw, ImageFont
 import colorsys
 import json
 import re
@@ -754,41 +755,64 @@ def phase(s, t):
         return "صلب" if t < mp else "سائل" if t < bp else "غاز"
     return INFO[s]["st"]
 
-def beaker_svg(t):
-    out = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="100%">'
-           '<path d="M70 20V270Q70 285 85 285H315Q330 285 330 270V20" fill="#f1f5f6" stroke="#456" stroke-width="4"/>']
-    units = [s for s, n in ss.beaker.items() for _ in range(n)][:60]
+def beaker_image(t):
+    """يرسم الدورق بمكتبة Pillow: الصلب بالأسفل والسائل فوقه والغاز بالأعلى"""
+    img = Image.new("RGB", (640, 440), "#f6f8f9")
+    d = ImageDraw.Draw(img)
+    font = ImageFont.load_default(size=13)
+    d.rounded_rectangle((90, 20, 550, 420), radius=22, fill="#eef3f5", outline="#456", width=4)
+    for y in range(80, 400, 40):
+        d.line((94, y, 112, y), fill="#789", width=2)
+    d.rounded_rectangle((590, 40, 604, 390), radius=7, outline="#789", width=2)
+    level = 390 - int((t + 100) / 300 * 350)
+    d.rectangle((593, level, 601, 392), fill="#d9480f")
+    d.ellipse((583, 378, 611, 406), fill="#d9480f")
+    d.text((597, 24), f"{t} C", fill="#12202b", font=font, anchor="mm")
+    units = [s for s, n in ss.beaker.items() for _ in range(n)][:96]
     seen = {"صلب": 0, "سائل": 0, "غاز": 0}
-    base = {"صلب": 260, "سائل": 195, "غاز": 55}
-    for s in units:
-        p = phase(s, t)
+    base = {"صلب": 392, "سائل": 290, "غاز": 55}
+    for sym in units:
+        p = phase(sym, t)
         p = p if p in seen else "صلب"
         i = seen[p]
         seen[p] += 1
-        x, y = 100 + (i % 6) * 40, base[p] + (i // 6) * (28 if p == "غاز" else -28)
-        color = REAL_DATA["ppt"].get(s, [COLOR.get(s, "#bbb")])[0]
-        shape = (f'<rect x="{x-15}" y="{y-13}" width="30" height="26" rx="4"' if p == "صلب"
-                 else f'<circle cx="{x}" cy="{y}" r="16"')
-        out.append(f'{shape} fill="{color}" opacity="{0.6 if p == "غاز" else 1}" stroke="#345"/>'
-                   f'<text x="{x}" y="{y+4}" font-size="10" text-anchor="middle">{s}</text>')
-    return "".join(out) + "</svg>"
+        x = 135 + (i % 8) * 52
+        y = base[p] + (i // 8) * (36 if p == "غاز" else -36)
+        color = REAL_DATA["ppt"].get(sym, [COLOR.get(sym, "#bbbbbb")])[0]
+        box = (x - 22, y - 17, x + 22, y + 17)
+        if p == "صلب":
+            d.rounded_rectangle(box, radius=6, fill=color, outline="#345")
+        else:
+            d.ellipse(box, fill=color, outline="#345" if p == "سائل" else "#9ab")
+        d.text((x, y), sym, fill=text_on(color) if color.startswith("#") else "#000000", font=font, anchor="mm")
+    return img
+
+def load_experiment(r):
+    _, a, ca, b, cb, _ = r
+    ss.beaker = {a: ca}
+    ss.beaker[b] = ss.beaker.get(b, 0) + cb
+    ss.log.insert(0, f"🎯 جُهّزت تجربة: {r[0]}")
 
 st.title("🧪 مختبر التفاعلات")
 lab, explore = st.tabs(["المختبر", "استكشف التفاعلات"])
 
 with lab:
+    with st.expander("🎯 التجارب الجاهزة"):
+        exp = st.selectbox("اختر تجربة", ALL_RXN, format_func=lambda x: f"{x[0]}: {equation(x)}")
+        if st.button("جهّز التجربة"):
+            load_experiment(exp)
     side, main, info = st.columns([1, 3, 1.3])
     with side:
         ppe = all([st.checkbox(x) for x in ("🥽 نظارات", "🧤 قفازات", "🥼 معطف", "🌬 شفاط")])
         qty = st.number_input("عدد الوحدات", 1, 20, 1)
         temp = st.slider("🌡 الحرارة °C", -100, 200, 25)
-        if st.button("🚿 غسيل طوارئ", use_container_width=True):
+        if st.button("🚿 غسيل طوارئ"):
             ss.safety = 100
-        if st.button("🗑 امسح الكل", use_container_width=True):
+        if st.button("🗑 امسح الكل"):
             ss.beaker, ss.log = {}, []
     with info:
         pick = st.selectbox("العنصر أو المركب", SPECIES, format_func=lambda s: f"{s} - {INFO[s]['ar']}")
-        if st.button("➕ أضف", type="primary", use_container_width=True):
+        if st.button("➕ أضف", type="primary"):
             add(pick, qty, ppe)
         st.caption(INFO[pick]["warn"])
     with st.expander("🧬 الجدول الدوري (اضغط عنصراً لإضافته)"):
@@ -798,15 +822,20 @@ with lab:
                 if r_ == row and cols[c - 1].button(s, key=f"el_{s}", help=INFO[s]["ar"]):
                     add(s, qty, ppe)
     with main:
-        if st.button("⚗️ فاعل المواد", use_container_width=True):
+        if st.button("⚗️ فاعل المواد"):
             react(temp)
-        st.image(beaker_svg(temp), use_container_width=True)
+        st.image(beaker_image(temp))
     with info:
         st.progress(ss.safety / 100, text=f"السلامة {ss.safety}%")
         if temp >= HOT_C and any(s in REAL_DATA["fla"] for s in ss.beaker):
             st.error("خطر: مادة قابلة للاشتعال مع حرارة عالية")
         for s, n in ss.beaker.items():
             st.write(f"**{s}** × {n} ({phase(s, temp)})")
+        if ss.beaker:
+            gone = st.selectbox("إزالة مادة", list(ss.beaker))
+            if st.button("➖ أزل"):
+                ss.beaker.pop(gone, None)
+                st.rerun()
         for line in ss.log[:6]:
             st.caption(line)
 
